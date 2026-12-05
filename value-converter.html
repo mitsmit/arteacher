@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Value Converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet studio tool, calm and exact, like a teacher's value card.
+   IDEA: the grey value-finder card painters hold up to a scene, with its numbered strip.
+   PICTURE: the painting itself, large, with a draggable colour/value split.
+   COLOUR and TYPE: toned-canvas warm grey, near-black ink, one ultramarine accent; Archivo 800 + Archivo.
+   LAYOUT: tool first: image left, controls + value strip right; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#d8d4cc,#1d1c1a);--card:light-dark(#ecE9e3,#2a2926);--ink:light-dark(#1b1a18,#efece6);--mute:light-dark(#5b5750,#a8a39a);--acc:light-dark(#2438b8,#8f9dff);--line:light-dark(#bfb9ae,#45423d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;max-width:68ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#111;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 1px 0 var(--line),0 12px 30px -18px #0008}
+.stage canvas{display:block;width:100%;height:auto}
+#top{position:absolute;inset:0}
+.handle{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none}
+.handle::after{content:"";position:absolute;top:50%;left:-13px;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0007}
+.tag{position:absolute;top:10px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;background:#000a;color:#fff;pointer-events:none}
+.probe{position:absolute;pointer-events:none;font-size:13px;font-weight:600;padding:3px 8px;border-radius:3px;background:var(--card);color:var(--ink);box-shadow:0 2px 8px #0005;white-space:nowrap;display:none}
+.panel{background:var(--card);border-radius:6px;padding:18px;display:grid;gap:18px}
+.row{display:grid;gap:8px}
+.lab{font-weight:600;font-size:14px;display:flex;justify-content:space-between}
+.lab span{color:var(--mute);font-weight:400}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.strip{display:grid;gap:3px}
+.sw{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;font-size:13px}
+.chip{height:28px;border-radius:2px;border:1px solid #0003;display:grid;place-items:center;font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.sw b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin:0}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files input{position:absolute;opacity:0;width:1px;height:1px}
+.drop{outline:3px dashed var(--acc);outline-offset:-6px}
+.tips{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.tips h2{font-size:17px;margin:0 0 4px}.tips p{margin:0;color:var(--mute);font-size:15px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>See the values under the colour</h1>
+<p class="sub">Load a painting, then drag across it to compare colour with its value structure. Group values into 3, 5 or 9 steps, or squint to read the big shapes.</p>
+
+<div class="wrap">
+  <div>
+    <div class="stage" id="stage">
+      <canvas id="base"></canvas>
+      <canvas id="top"></canvas>
+      <div class="handle" id="handle"></div>
+      <span class="tag" style="left:10px" id="tagL">Values</span>
+      <span class="tag" style="right:10px">Colour</span>
+      <div class="probe" id="probe"></div>
+    </div>
+    <p class="note" id="cap" style="margin-top:8px">Sample scene drawn in the page. Tap or hover the image to read a value.</p>
+  </div>
+
+  <aside class="panel">
+    <div class="files">
+      <label class="btn pri" style="display:inline-flex;align-items:center">Open image<input type="file" id="file" accept="image/*"></label>
+      <button class="btn" id="sample">Sample</button>
+      <button class="btn" id="flip">Show all colour</button>
+    </div>
+
+    <div class="row">
+      <div class="lab">View</div>
+      <div class="seg" id="mode">
+        <button data-m="gray">Grayscale</button>
+        <button data-m="bands">Value steps</button>
+        <button data-m="notan">Notan (2)</button>
+      </div>
+    </div>
+
+    <div class="row" id="stepsRow">
+      <div class="lab">Steps</div>
+      <div class="seg" id="steps">
+        <button data-n="3">3</button><button data-n="5">5</button><button data-n="7">7</button><button data-n="9">9</button>
+      </div>
+    </div>
+
+    <div class="row" id="threshRow" hidden>
+      <label class="lab" for="thresh">Light / dark split <span id="threshV">50</span></label>
+      <input type="range" id="thresh" min="10" max="90" value="50">
+    </div>
+
+    <div class="row">
+      <label class="lab" for="blur">Squint <span id="blurV">off</span></label>
+      <input type="range" id="blur" min="0" max="12" value="0">
+    </div>
+
+    <div class="row">
+      <div class="lab">Value map <span>share of the picture</span></div>
+      <div class="strip" id="strip"></div>
+      <p class="note" id="summary"></p>
+    </div>
+  </aside>
+</div>
+
+<section class="tips">
+  <div><h2>Why perceptual lightness</h2><p>Values use CIE L*, which matches how bright colours look to the eye. A plain RGB average makes yellows too dark and blues too light.</p></div>
+  <div><h2>Three steps first</h2><p>Most strong paintings read clearly as light, middle and dark. If the 3-step view looks muddy, the design will too.</p></div>
+  <div><h2>Squint to simplify</h2><p>Blurring merges small marks so you see the big value masses, the way a painter half-closes their eyes.</p></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const base=$('base'),top=$('top'),stage=$('stage'),handle=$('handle'),probe=$('probe');
+const bx=base.getContext('2d',{willReadFrequently:true}),tx=top.getContext('2d');
+const src=document.createElement('canvas'),sx=src.getContext('2d',{willReadFrequently:true});
+const S={mode:'bands',n:5,thresh:50,blur:0,split:50,L:null,w:0,h:0};
+try{const s=JSON.parse(localStorage.getItem('vc')||'{}');Object.assign(S,{mode:s.mode||S.mode,n:s.n||S.n})}catch(e){}
+
+// sRGB -> CIE L* (0..100), and back to an sRGB grey byte
+const lin=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;lin[i]=c<=.04045?c/12.92:((c+.055)/1.055)**2.4}
+const Lstar=y=>y>.008856?116*Math.cbrt(y)-16:903.3*y;
+const grayOf=L=>{const y=L>8?((L+16)/116)**3:L/903.3;const c=y<=.0031308?12.92*y:1.055*y**(1/2.4)-.055;return Math.round(Math.max(0,Math.min(1,c))*255)};
+
+function sample(){ // a simple invented landscape so the tool opens mid-use
+  const w=1200,h=800,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  let gr=g.createLinearGradient(0,0,0,h*.55);gr.addColorStop(0,'#5d7fb0');gr.addColorStop(.6,'#e9b98a');gr.addColorStop(1,'#f6dca8');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<260;i++){g.fillStyle=`hsla(${20+r()*30},70%,${70+r()*20}%,.25)`;g.fillRect(r()*w,r()*h*.5,40+r()*120,6+r()*10)}
+  g.fillStyle='#fff3c4';g.beginPath();g.arc(w*.68,h*.36,34,0,7);g.fill();
+  g.fillStyle='#7a6f8f';g.beginPath();g.moveTo(0,h*.5);for(let x=0;x<=w;x+=40)g.lineTo(x,h*.47-Math.sin(x/140)*18-r()*10);g.lineTo(w,h*.56);g.lineTo(0,h*.56);g.fill();
+  gr=g.createLinearGradient(0,h*.55,0,h);gr.addColorStop(0,'#c9a27c');gr.addColorStop(1,'#3d4e63');g.fillStyle=gr;g.fillRect(0,h*.55,w,h);
+  for(let i=0;i<700;i++){const y=h*.56+r()*h*.44,x=r()*w,near=Math.abs(x-w*.68)<90+ (y-h*.55)*.3;g.fillStyle=near?`rgba(255,230,170,${.25+r()*.4})`:`hsla(${200+r()*30},30%,${30+r()*30}%,.35)`;g.fillRect(x,y,20+r()*70,2+r()*4)}
+  g.fillStyle='#2b3324';for(let i=0;i<90;i++){const x=r()*w*.32,y=h*.25+r()*h*.33;g.beginPath();g.arc(x,y,30+r()*50,0,7);g.fill()}
+  g.fillStyle='#46522f';for(let i=0;i<60;i++){const x=r()*w*.28,y=h*.22+r()*h*.3;g.beginPath();g.arc(x,y,12+r()*24,0,7);g.fill()}
+  g.fillStyle='#1a1a1e';g.beginPath();g.ellipse(w*.5,h*.74,70,12,0,0,7);g.fill();g.fillRect(w*.5-3,h*.6,4,h*.13);
+  return c;
+}
+
+function load(img,caption){
+  const k=Math.min(1,1400/Math.max(img.width,img.height));
+  S.w=Math.round(img.width*k);S.h=Math.round(img.height*k);
+  for(const c of [src,base,top]){c.width=S.w;c.height=S.h}
+  sx.drawImage(img,0,0,S.w,S.h);tx.drawImage(src,0,0);
+  $('cap').textContent=caption;compute();
+}
+function compute(){
+  const t=document.createElement('canvas');t.width=S.w;t.height=S.h;const g=t.getContext('2d',{willReadFrequently:true});
+  if(S.blur){g.filter=`blur(${S.blur*S.w/800}px)`}g.drawImage(src,0,0);
+  const d=g.getImageData(0,0,S.w,S.h).data,L=new Float32Array(S.w*S.h);
+  for(let i=0,p=0;p<L.length;i+=4,p++)L[p]=Lstar(.2126*lin[d[i]]+.7152*lin[d[i+1]]+.0722*lin[d[i+2]]);
+  S.L=L;render();
+}
+const nOf=()=>S.mode==='notan'?2:S.mode==='bands'?S.n:0;
+function band(L){if(S.mode==='notan')return L<S.thresh?0:1;return Math.min(S.n-1,Math.floor(L/100*S.n))}
+const bandGray=(b,n)=>n===2?(b?grayOf(88):grayOf(18)):grayOf((b+.5)*100/n);
+function render(){
+  if(!S.L)return;
+  const img=bx.createImageData(S.w,S.h),o=img.data,n=nOf(),cnt=new Array(n||10).fill(0),lut=[];
+  for(let b=0;b<(n||0);b++)lut[b]=bandGray(b,n);
+  for(let p=0,i=0;p<S.L.length;p++,i+=4){
+    const L=S.L[p];let v;
+    if(n){const b=band(L);cnt[b]++;v=lut[b]}else{v=grayOf(L);cnt[Math.min(9,Math.floor(L/10))]++}
+    o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}
+  bx.putImageData(img,0,0);strip(cnt,n);place();
+  for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+  for(const b of document.querySelectorAll('#steps button'))b.setAttribute('aria-pressed',+b.dataset.n===S.n);
+  $('stepsRow').hidden=S.mode!=='bands';$('threshRow').hidden=S.mode!=='notan';
+  $('tagL').textContent=S.mode==='gray'?'Grayscale':S.mode==='notan'?'Notan':S.n+' values';
+  try{localStorage.setItem('vc',JSON.stringify({mode:S.mode,n:S.n}))}catch(e){}
+}
+function strip(cnt,n){
+  const tot=cnt.reduce((a,b)=>a+b,0)||1,k=n||10,rows=[];
+  for(let b=k-1;b>=0;b--){
+    const g=n?bandGray(b,n):grayOf(b*10+5),pct=Math.round(cnt[b]/tot*100);
+    const name=n?(b+1):`${b*10}–${b*10+10}`;
+    rows.push(`<div class="sw"><div class="chip" style="background:rgb(${g},${g},${g});color:${g>128?'#000':'#fff'}">${name}</div><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>`)}
+  $('strip').innerHTML=rows.join('');
+  const dark=cnt.slice(0,Math.ceil(k/3)).reduce((a,b)=>a+b,0)/tot,light=cnt.slice(k-Math.ceil(k/3)).reduce((a,b)=>a+b,0)/tot;
+  $('summary').textContent=n?`Darkest third covers ${Math.round(dark*100)}%, lightest third ${Math.round(light*100)}%. 1 is darkest.`:'Grouped in L* tens, 0 is black and 100 is white.';
+}
+function place(){top.style.clipPath=`inset(0 0 0 ${S.split}%)`;handle.style.left=`calc(${S.split}% - 1px)`;$('flip').textContent=S.split<=0?'Show all values':'Show all colour'}
+
+let drag=false;
+const pos=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+stage.addEventListener('pointerdown',e=>{drag=true;stage.setPointerCapture(e.pointerId);move(e)});
+stage.addEventListener('pointerup',()=>drag=false);
+stage.addEventListener('pointerleave',()=>{probe.style.display='none'});
+stage.addEventListener('pointermove',move);
+function move(e){
+  const[x,y,r]=pos(e);if(x<0||x>1||y<0||y>1)return;
+  if(drag){S.split=Math.round(x*1000)/10;place()}
+  if(!S.L)return;
+  const L=S.L[Math.floor(y*S.h)*S.w+Math.floor(x*S.w)],n=nOf();
+  probe.textContent=n?`Value ${band(L)+1} of ${n} · L* ${Math.round(L)}`:`L* ${Math.round(L)}`;
+  probe.style.display='block';
+  probe.style.left=Math.min(r.width-probe.offsetWidth-6,x*r.width+12)+'px';
+  probe.style.top=Math.max(6,y*r.height-34)+'px';
+}
+stage.tabIndex=0;stage.setAttribute('aria-label','Comparison: use left and right arrow keys to move the divider');
+stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){S.split=Math.max(0,Math.min(100,S.split+(e.key==='ArrowLeft'?-5:5)));place();e.preventDefault()}});
+
+$('mode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){S.mode=m;render()}});
+$('steps').addEventListener('click',e=>{const n=+e.target.dataset.n;if(n){S.n=n;render()}});
+$('thresh').addEventListener('input',e=>{S.thresh=+e.target.value;$('threshV').textContent=S.thresh;render()});
+let bt;$('blur').addEventListener('input',e=>{S.blur=+e.target.value;$('blurV').textContent=S.blur?S.blur:'off';clearTimeout(bt);bt=setTimeout(compute,60)});
+$('flip').addEventListener('click',()=>{S.split=S.split<=0?100:0;place()});
+$('sample').addEventListener('click',()=>load(sample(),'Sample scene drawn in the page. Tap or hover the image to read a value.'));
+
+function openFile(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{load(im,f.name+' · tap or hover to read a value');URL.revokeObjectURL(u)};
+  im.onerror=()=>{$('cap').textContent='That file could not be read as an image.'};im.src=u;
+}
+$('file').addEventListener('change',e=>openFile(e.target.files[0]));
+document.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('drop')});
+document.addEventListener('dragleave',()=>stage.classList.remove('drop'));
+document.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('drop');openFile(e.dataTransfer.files[0])});
+
+load(sample(),'Sample scene drawn in the page. Tap or hover the image to read a value.');
+}
+</script>
+</body>
+</html>

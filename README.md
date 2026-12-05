@@ -1,1 +1,41 @@
-# arteacher
+# Art Teacher: learn to paint by looking
+
+A working prototype of a painting tutor. Pick a painting by Turner, Monet, Van Gogh or Constable, study it through ten lenses a fine art teacher uses, then follow a step-by-step guide to paint your own version.
+
+## Run it
+
+No install needed. Either:
+
+- Open `index.html` in Chrome, Edge, Safari or Firefox, or
+- Serve the folder: `npx serve .` (or `python3 -m http.server`), then open the address it prints.
+
+The paintings load from Wikimedia Commons, so you need an internet connection.
+
+## What's inside
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The full app in one file (built from `src/`) |
+| `src/app.html` | Page layout, styles, image analysis and interaction code |
+| `src/data.js` | The 8 paintings, the 10-lens lessons and the Paint it guides |
+| `tools/build.py` | Rebuilds `index.html` after you edit `src/` |
+| `value-converter.html` | Stand-alone value converter (grayscale, value steps, notan) |
+| `docs/plan.md` | Short version of the product plan |
+
+To add or edit a painting, change `src/data.js`, then run `python3 tools/build.py`.
+
+## Features
+
+- Start here: a 10-step guided walkthrough for recreating the painting (gather your colours, make a value scale, see the big value pattern, read each shape's value, draw the big shapes, block in darks then middles then lights, mind your contrast, mix each shape's colour, edges and accents, step back and compare). Each step changes the view of the painting.
+- Ten lenses: Overview, Composition, Value, Colour, Light and shadow, Edges, Brushwork, Mood, Technique, Paint it
+- Visual tools: thirds, golden-section and diagonal grids; visual weight map and focal points; 3/5/7/9 value steps and notan with a colour/value split slider; main palette with tap-to-locate; warm/cool and intensity maps; highlight and shadow maps; edge map; 3x loupe and texture map
+- Paint it guide per painting: canvas size and whether to start small, surface toning, paint list, ordered steps, region colour mixes, and a tap-to-mix helper
+- Upload any painting to get the measured lessons. Artist identification and full written lessons for uploads use Claude, which works when the page runs on claude.ai. Outside claude.ai the measured lessons still work.
+
+## Image credits
+
+All 8 paintings are public domain. Images come from Wikimedia Commons; each painting links to its file page in the app.
+
+## Next steps
+
+See `docs/plan.md`: move to an Expo (React Native) app for web, iOS and Android, add museum data import, and generate lessons with the Claude API.

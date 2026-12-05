@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painting Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a museum study room with a patient teacher beside you; calm, exact, encouraging.
+   IDEA: the gallery wall and the teacher's notebook: the painting hangs large, the lessons sit beside it like a sketchbook page.
+   PICTURE: the painting itself, with live overlays (grids, value maps, light, palette, edges, loupe) drawn on it.
+   COLOUR and TYPE: gallery-wall green ground, paper-white panel, one vermilion accent from Turner's sunsets; Spectral 700 headings + Work Sans.
+   LAYOUT: picker strip on top, painting left (sticky on wide screens), lesson panel right; stacks title, painting, lesson below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#dfe6e0,#121815);--panel:light-dark(#fbfbf7,#1c2420);--ink:light-dark(#1a1f1c,#ecefe9);--mute:light-dark(#56605a,#a3ada6);--acc:light-dark(#c2412a,#ff8a6b);--line:light-dark(#c9d1ca,#34403a);--chip:light-dark(#eef2ee,#25302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1360px;margin:0 auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,46px)}h2{font-size:clamp(22px,2.4vw,28px)}h3{font-size:17px;font-family:"Work Sans",sans-serif;font-weight:600}
+.sub{color:var(--mute);margin:8px 0 0;max-width:70ch}
+.artists{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn.pri,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.card{flex:none;scroll-snap-align:start;width:200px;text-align:left;padding:8px;height:auto;display:grid;gap:6px;background:var(--panel)}
+.card .th{height:96px;border-radius:4px;background:var(--chip) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.card b{font-weight:600;font-size:14px;line-height:1.25}.card small{color:var(--mute);font-size:13px}
+.card[aria-pressed=true]{background:var(--panel);color:var(--ink);border:2px solid var(--acc)}
+.card.up .th{border:2px dashed var(--line)}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.left{position:sticky;top:12px}}
+.stage{position:relative;background:#0e1210;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;min-height:240px;box-shadow:0 14px 34px -22px #000a}
+.stage canvas{display:block;width:100%;height:auto}
+#top,#ov{position:absolute;inset:0;width:100%;height:100%}
+.handle{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;display:none}
+.handle::after{content:"";position:absolute;top:50%;left:-13px;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0008}
+.tag{position:absolute;top:10px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;background:#000a;color:#fff;pointer-events:none;display:none}
+.probe{position:absolute;pointer-events:none;font-size:13px;font-weight:600;padding:3px 8px;border-radius:3px;background:var(--panel);color:var(--ink);box-shadow:0 2px 8px #0006;white-space:nowrap;display:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#e8ece8;text-align:center}
+.empty div{max-width:440px;display:grid;gap:12px;justify-items:center}
+.empty a{color:#ffb39f}.empty[hidden]{display:none}
+.credit{font-size:13px;color:var(--mute);margin:8px 0 0}
+.credit a{color:inherit}
+.panel{background:var(--panel);border-radius:8px;padding:clamp(16px,2vw,24px);display:grid;gap:16px}
+.meta{color:var(--mute);font-size:15px;margin-top:4px}
+.lenses{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.lenses button{flex:none;scroll-snap-align:start;min-height:40px;font-size:14px}
+.teach{font-size:17px;line-height:1.6;margin:0}
+.ctl{display:grid;gap:10px}.ctl .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl label.l{font-weight:600;font-size:14px;width:100%;display:flex;justify-content:space-between}
+.ctl label.l span{font-weight:400;color:var(--mute)}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
+.facts{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.fact{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.fact .bar{height:8px;background:var(--line);border-radius:2px;overflow:hidden}.fact .bar i{display:block;height:100%;background:var(--acc)}
+.fact b{font-weight:600;white-space:nowrap}
+.sws{display:grid;gap:4px}
+.sw{display:grid;grid-template-columns:40px minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px;background:none;border:0;padding:0;min-height:32px;text-align:left;color:var(--ink)}
+.sw .c{height:28px;border-radius:3px;border:1px solid #0002;display:grid;place-items:center;font-weight:600;font-size:12px}
+.sw .bar{height:8px;background:var(--line);border-radius:2px;overflow:hidden}.sw .bar i{display:block;height:100%;background:var(--acc)}
+.sw b{text-align:right;font-variant-numeric:tabular-nums}
+.sw[aria-pressed=true]{background:none;color:var(--ink);outline:2px solid var(--acc);border-radius:4px}
+.guide{display:grid;gap:14px}
+.guide ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
+.paints{display:flex;flex-wrap:wrap;gap:6px}
+.paint{display:inline-flex;gap:6px;align-items:center;background:var(--chip);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px}
+.paint i{width:18px;height:18px;border-radius:50%;border:1px solid #0003}
+.mix{display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mix .c{width:34px;height:34px;border-radius:4px;border:1px solid #0002}
+.mix button{min-height:36px;font-size:13px;padding:0 10px}
+.picker{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--chip);border-radius:6px;padding:10px}
+.picker .c{width:56px;height:56px;border-radius:6px;border:1px solid #0002}
+.note{font-size:13px;color:var(--mute);margin:0}
+.stepper{display:grid;gap:12px;background:var(--chip);border-radius:8px;padding:16px}.stepper p{margin:0}.sbody{display:grid;gap:10px}
+.prog{display:flex;gap:4px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.d{background:var(--ink)}.prog i.c{background:var(--acc)}
+.stt{font-family:Spectral,Georgia,serif;font-size:21px;font-weight:700}
+.path{margin:0;padding-left:1.4em;display:grid;gap:2px}.path button{border:0;background:none;min-height:34px;padding:0 6px;font-size:14px;text-align:left;color:var(--ink)}.path button[aria-pressed=true]{background:var(--acc);color:#fff}
+.sw2{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-size:14px;height:auto;padding:6px;background:var(--panel)}.sw2 .c{height:40px;border-radius:4px;border:1px solid #0002}.sw2[aria-pressed=true]{background:var(--panel);color:var(--ink);outline:2px solid var(--acc)}
+.scale{display:grid;grid-template-columns:repeat(9,1fr);gap:2px}.scale span{height:40px;display:grid;place-items:center;font-size:12px;font-weight:600;border-radius:2px}
+.who{background:var(--chip);border-radius:6px;padding:12px;display:grid;gap:6px}
+.files input{position:absolute;opacity:0;width:1px;height:1px}
+.drop{outline:3px dashed var(--acc);outline-offset:-6px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Learn to paint by looking</h1>
+  <p class="sub">Pick a painting, study it through ten lenses a fine art teacher uses, then follow the step-by-step guide to paint your own version. You can also upload any painting you want to learn from.</p>
+  <div class="artists" id="artists"></div>
+  <div class="cards" id="cards"></div>
+
+  <div class="main">
+    <div class="left">
+      <div class="stage" id="stage">
+        <canvas id="base" width="960" height="600"></canvas>
+        <canvas id="top"></canvas>
+        <canvas id="ov"></canvas>
+        <div class="handle" id="handle"></div>
+        <span class="tag" style="left:10px" id="tagL">Values</span>
+        <span class="tag" style="right:10px" id="tagR">Colour</span>
+        <div class="probe" id="probe"></div>
+        <div class="empty" id="empty" hidden></div>
+      </div>
+      <p class="credit" id="credit"></p>
+    </div>
+
+    <aside class="panel">
+      <div><h2 id="ttl"></h2><div class="meta" id="meta"></div></div>
+      <div id="whoBox"></div>
+      <div class="lenses" id="lenses" role="tablist"></div>
+      <p class="teach" id="teach"></p>
+      <div class="ctl" id="ctl"></div>
+      <div class="facts" id="facts"></div>
+    </aside>
+  </div>
+</main>
+
+<script>/*DATA*/</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=$('base'),top=$('top'),ov=$('ov'),stage=$('stage');
+const bx=base.getContext('2d'),tx=top.getContext('2d'),ox=ov.getContext('2d');
+const src=document.createElement('canvas'),sx=src.getContext('2d',{willReadFrequently:true});
+const S={artist:'turner',pid:'temeraire',lens:'s',step:0,only:-1,vmode:'bands',n:3,thresh:50,split:50,grid:'thirds',heat:true,kmode:'colour',swatch:-1,emode:'over',ethr:30,tex:false,pick:null,A:null,up:null,claude:null,busy:false};
+const imgCache={};let CAP={sample:null,assets:null,db:null};
+try{const s=JSON.parse(localStorage.getItem('pt')||'{}');if(s.pid&&PAINTINGS.find(p=>p.id===s.pid)){S.pid=s.pid;S.artist=PAINTINGS.find(p=>p.id===s.pid).a}if(s.lens)S.lens=s.lens}catch(e){}
+const save=()=>{try{localStorage.setItem('pt',JSON.stringify({pid:S.pid==='upload'?'temeraire':S.pid,lens:S.lens}))}catch(e){}};
+
+// ---------- colour science ----------
+const lin=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;lin[i]=c<=.04045?c/12.92:((c+.055)/1.055)**2.4}
+const Lstar=y=>y>.008856?116*Math.cbrt(y)-16:903.3*y;
+const toByte=c=>Math.round(Math.max(0,Math.min(1,c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055))*255);
+const grayOf=L=>{const y=L>8?((L+16)/116)**3:L/903.3;return toByte(y)};
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function lab(r,g,b){const R=lin[r],G=lin[g],B=lin[b];const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  const X=f((R*.4124+G*.3576+B*.1805)/.9505),Y=f(R*.2126+G*.7152+B*.0722),Z=f((R*.0193+G*.1192+B*.9505)/1.089);
+  return[116*Y-16,500*(X-Y),200*(Y-Z)]}
+const dE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+
+// ---------- image analysis ----------
+function blur(a,w,h,r){r=Math.max(1,Math.round(r));const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<h;y++){let s=0,row=y*w;for(let x=-r;x<=r;x++)s+=a[row+Math.min(w-1,Math.max(0,x))];
+    for(let x=0;x<w;x++){t[row+x]=s/(2*r+1);s+=a[row+Math.min(w-1,x+r+1)]-a[row+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){o[y*w+x]=s/(2*r+1);s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}return o}
+function pct(a,p){const s=Float32Array.from(a.filter((_,i)=>i%7===0)).sort();return s[Math.floor(p*(s.length-1))]}
+function analyse(){
+  const w=src.width,h=src.height,d=sx.getImageData(0,0,w,h).data,N=w*h;
+  const L=new Float32Array(N),sat=new Float32Array(N),warm=new Float32Array(N);
+  for(let p=0,i=0;p<N;p++,i+=4){const r=d[i],g=d[i+1],b=d[i+2];L[p]=Lstar(.2126*lin[r]+.7152*lin[g]+.0722*lin[b]);
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);sat[p]=mx?(mx-mn)/mx:0;warm[p]=(r-b)/255}
+  const lc=blur(L,w,h,w/40),con=new Float32Array(N);for(let p=0;p<N;p++)con[p]=Math.abs(L[p]-lc[p])+sat[p]*8;
+  const heat=blur(blur(con,w,h,w/22),w,h,w/22);let hm=0;for(const v of heat)hm=Math.max(hm,v);for(let p=0;p<N;p++)heat[p]/=hm||1;
+  const peaks=[],hh=Float32Array.from(heat),R=w/6;
+  for(let k=0;k<3;k++){let bi=0,bv=-1;for(let y=Math.floor(h*.06);y<h*.94;y++)for(let x=Math.floor(w*.06);x<w*.94;x++){const v=hh[y*w+x];if(v>bv){bv=v;bi=y*w+x}}
+    if(bv<.25&&k)break;const px=bi%w,py=(bi/w)|0;peaks.push([px/w,py/h]);
+    for(let y=Math.max(0,py-R);y<Math.min(h,py+R);y++)for(let x=Math.max(0,px-R);x<Math.min(w,px+R);x++)if((x-px)**2+(y-py)**2<R*R)hh[(y|0)*w+(x|0)]=0}
+  const Lb=blur(L,w,h,1),mag=new Float32Array(N);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,
+    gx=Lb[i-w+1]+2*Lb[i+1]+Lb[i+w+1]-Lb[i-w-1]-2*Lb[i-1]-Lb[i+w-1],gy=Lb[i+w-1]+2*Lb[i+w]+Lb[i+w+1]-Lb[i-w-1]-2*Lb[i-w]-Lb[i-w+1];mag[i]=Math.hypot(gx,gy)}
+  const tex=blur(Float32Array.from(L,(v,i)=>Math.abs(v-Lb[i])*4),w,h,2);
+  // palette by k-means on a sample
+  const K=6,samp=[];for(let i=0;i<5000;i++){const p=Math.floor(Math.random()*N)*4;samp.push([d[p],d[p+1],d[p+2]])}
+  let C=samp.slice(0,K).map((_,k)=>samp[Math.floor(k*samp.length/K)].slice());
+  for(let it=0;it<12;it++){const acc=C.map(()=>[0,0,0,0]);for(const s of samp){let bi=0,bd=1e9;C.forEach((c,k)=>{const dd=(c[0]-s[0])**2+(c[1]-s[1])**2+(c[2]-s[2])**2;if(dd<bd){bd=dd;bi=k}});const a=acc[bi];a[0]+=s[0];a[1]+=s[1];a[2]+=s[2];a[3]++}
+    C=C.map((c,k)=>acc[k][3]?acc[k].slice(0,3).map(v=>v/acc[k][3]):c)}
+  const lab_=C.map(c=>lab(...c.map(Math.round))),lbl=new Uint8Array(N),cnt=new Array(K).fill(0);
+  for(let p=0,i=0;p<N;p++,i+=4){let bi=0,bd=1e9;for(let k=0;k<K;k++){const c=C[k],dd=(c[0]-d[i])**2+(c[1]-d[i+1])**2+(c[2]-d[i+2])**2;if(dd<bd){bd=dd;bi=k}}lbl[p]=bi;cnt[bi]++}
+  const pal=C.map((c,k)=>({rgb:c,lab:lab_[k],pct:cnt[k]/N,k})).sort((a,b)=>b.pct-a.pct);
+  const p95=pct(L,.95),p97=pct(L,.97),p10=pct(L,.10),p5=pct(L,.05);
+  let lx=0,ly=0,lw=0,dx=0,dy=0,dw=0;for(let p=0;p<N;p+=3){if(L[p]>=p97){lx+=(p%w)*L[p];ly+=((p/w)|0)*L[p];lw+=L[p]}if(L[p]<=p5){dx+=p%w;dy+=(p/w)|0;dw++}}
+  let mean=0,ws=0,cs=0,ms=0;for(let p=0;p<N;p++){mean+=L[p];if(warm[p]>.05)ws++;else if(warm[p]<-.05)cs++;ms+=sat[p]}
+  const mp=pct(mag,.9);let hard=0;for(let p=0;p<N;p+=2)if(mag[p]>60)hard++;
+  S.A={w,h,d,L,sat,warm,heat,peaks,mag,tex,lbl,pal,p95,p10,light:[lx/lw/w,ly/lw/h],dark:dw?[dx/dw/w,dy/dw/h]:null,
+    stats:{mean:mean/N,range:p95-p5,warm:ws/N,cool:cs/N,sat:ms/N,hard:hard/(N/2),mp}};
+}
+
+// ---------- loading ----------
+function setImage(img){
+  const k=Math.min(1,960/Math.max(img.width,img.height));const w=Math.round(img.width*k),h=Math.round(img.height*k);
+  for(const c of [src,base,top,ov]){c.width=w;c.height=h}
+  sx.drawImage(img,0,0,w,h);analyse();$('empty').hidden=true;render();
+}
+const loadImg=(url,cors)=>new Promise((res,rej)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=url});
+async function openPainting(p){
+  S.A=null;S.swatch=-1;S.pick=null;showEmpty(null);render();
+  if(imgCache[p.id]){setImage(imgCache[p.id]);return}
+  if(p.id!=='upload'&&CAP.db){try{const r=await CAP.db.doc('images/'+p.id).get();const id=r&&(r.data?r.data():r)?.asset;if(id){const i=await loadImg('/_blob/'+id,false);imgCache[p.id]=i;if(S.pid===p.id)setImage(i);return}}catch(e){}}
+  try{const i=await loadImg(p.img,true);imgCache[p.id]=i;if(S.pid===p.id)setImage(i)}
+  catch(e){if(S.pid===p.id)showEmpty(p)}
+}
+function showEmpty(p){
+  const e=$('empty');if(!p){e.hidden=false;e.innerHTML='<div>Loading the painting…</div>';return}
+  e.hidden=false;e.innerHTML=`<div><b>This view can't fetch the image directly.</b>
+   <span>Open <a href="${p.page}" target="_blank" rel="noopener">the painting on Wikimedia Commons</a>, save the image, then add it here.${CAP.assets?' It will be kept for next time.':''}</span>
+   <label class="btn pri" style="display:inline-flex;align-items:center">Add the image<input type="file" accept="image/*" id="fixFile" style="position:absolute;opacity:0;width:1px"></label></div>`;
+  $('fixFile').addEventListener('change',ev=>attach(p,ev.target.files[0]));
+}
+async function attach(p,f){
+  if(!f)return;const u=URL.createObjectURL(f);const i=await loadImg(u,false);imgCache[p.id]=i;setImage(i);renderCards();
+  if(CAP.assets&&CAP.db){try{const a=await CAP.assets.upload(f);await CAP.db.doc('images/'+p.id).set({asset:a.id})}catch(e){}}
+}
+
+// ---------- rendering ----------
+const cur=()=>S.pid==='upload'?S.up:PAINTINGS.find(p=>p.id===S.pid);
+function renderPicker(){
+  $('artists').innerHTML=Object.entries(ARTISTS).map(([k,a])=>`<button data-a="${k}" aria-pressed="${S.artist===k}">${a.name}</button>`).join('')+`<button data-a="upload" aria-pressed="${S.artist==='upload'}">Your painting</button>`;
+  renderCards();
+}
+function renderCards(){
+  const list=S.artist==='upload'?[]:PAINTINGS.filter(p=>p.a===S.artist);
+  const th=p=>imgCache[p.id]?`style="background-image:url('${imgCache[p.id].src}')"`:'';
+  $('cards').innerHTML=list.map(p=>`<button class="card" data-p="${p.id}" aria-pressed="${S.pid===p.id}"><span class="th" ${th(p)}>${imgCache[p.id]?'':esc(p.year)}</span><b>${esc(p.title)}</b><small>${esc(p.year)} · ${esc(p.where)}</small></button>`).join('')+
+   `<label class="card btn up" style="cursor:pointer"><span class="th">Upload a painting</span><b>Learn from your own choice</b><small>Claude will try to identify the artist</small><input type="file" accept="image/*" id="upFile" style="position:absolute;opacity:0;width:1px"></label>`;
+  $('upFile').addEventListener('change',e=>upload(e.target.files[0]));
+}
+function renderHead(){
+  const p=cur();if(!p)return;
+  $('ttl').textContent=p.title;
+  const a=ARTISTS[p.a];$('meta').textContent=p.id==='upload'?(S.claude?`Likely ${S.claude.artist||'unknown artist'} · ${S.claude.style||''}`:'Your upload'):`${a.name} · ${p.year} · ${p.where}`;
+  $('credit').innerHTML=p.page?`Public-domain image via <a href="${p.page}" target="_blank" rel="noopener">Wikimedia Commons</a>. Tap or hover to read values; colours shown on screen are a reproduction.`:'Your image stays in this browser.';
+  $('lenses').innerHTML=LENSES.map(([k,n])=>`<button role="tab" data-l="${k}" aria-pressed="${S.lens===k}">${n}</button>`).join('');
+  renderWho();
+}
+function renderWho(){
+  const w=$('whoBox');if(S.pid!=='upload'){w.innerHTML='';return}
+  if(!S.A){w.innerHTML='';return}
+  if(S.claude){const c=S.claude;w.innerHTML=`<div class="who"><h3></h3><p class="note"></p></div>`;
+    w.querySelector('h3').textContent=`${c.artist||'Unknown artist'} (${c.confidence||'low'} confidence)${c.title_guess?' · '+c.title_guess:''}`;
+    w.querySelector('p').textContent=c.reasoning||'';return}
+  if(!CAP.sample){w.innerHTML='<p class="note">Artist identification needs Claude, which is available when this app is opened on claude.ai. The measured lessons below still work.</p>';return}
+  w.innerHTML=`<div class="who"><button class="pri" id="ask">${S.busy?'Claude is looking…':'Identify the artist and write my lesson'}</button><p class="note">Sends a smaller copy of the image to Claude. Takes about a minute.</p></div>`;
+  $('ask').disabled=S.busy;$('ask').addEventListener('click',askClaude);
+}
+const lessonText=k=>{const p=cur();if(!p)return'';if(k==='p')return'';if(p.L)return p.L[k];if(S.claude&&S.claude.lessons)return S.claude.lessons[k]||'';return auto(k)};
+function auto(k){const A=S.A;if(!A)return'';const s=A.stats,key=s.mean>62?'high-key (mostly light)':s.mean<40?'low-key (mostly dark)':'mid-key';
+  return{o:`Measured from the image: a ${key} picture with ${Math.round(s.warm*100)}% warm and ${Math.round(s.cool*100)}% cool areas. Use the lenses to study each aspect.`,
+   c:'The weight map shows where contrast and colour pull the eye. The numbered circles mark the strongest focal areas; check how they sit against the thirds grid.',
+   v:`Values range across ${Math.round(s.range)} of 100 lightness steps. Look at the 3-step view first: if the big shapes read clearly there, the design is strong.`,
+   k:'The palette below groups the picture into six main colours. Tap a swatch to see where each one lives.',
+   l:'Yellow marks the brightest 5% of the picture and blue the darkest 10%. The sun symbol marks the centre of the brightest light.',
+   e:`About ${Math.round(s.hard*100)}% of the surface has hard edges. Hard edges pull attention; soft edges let areas recede.`,
+   b:'The texture map shows where the surface is busy with small marks. Use the loupe to look closely.',
+   m:`Mood numbers: ${key}, ${s.sat>.35?'strongly':'gently'} saturated, ${s.warm>s.cool?'warm':'cool'}-leaning.`,
+   t:'Technique notes need the artist; ask Claude above for a full lesson.'}[k]||''}
+
+function render(){
+  if(S.lens!=='s'||!S.A){renderCore();return}
+  const st=STEPS[S.step];st.set();S.lens=st.lens;renderCore();S.lens='s';renderHead();
+  $('teach').textContent=S.step===0?'Follow these ten steps to start your own version, the way a teacher would walk you through it. Each step changes how the painting is shown.':'';
+  $('ctl').innerHTML=`<div class="stepper"><div class="prog">${STEPS.map((_,i)=>`<i class="${i<S.step?'d':i===S.step?'c':''}"></i>`).join('')}</div><h3 class="stt">Step ${S.step+1} of ${STEPS.length}: ${st.t}</h3><div class="sbody">${st.body()}</div><div class="row"><button data-step="-1" ${S.step?'':'disabled'}>Back</button>${S.step<STEPS.length-1?`<button class="pri" data-step="1">Next: ${STEPS[S.step+1].t}</button>`:'<button class="pri" data-l="p">Open the full Paint it guide</button>'}</div></div>`;
+  $('facts').innerHTML='<h3>Your path</h3><ol class="path">'+STEPS.map((x,i)=>`<li><button data-go="${i}" aria-pressed="${i===S.step}">${x.t}</button></li>`).join('')+'</ol>';
+  if(S.pick&&STEPS[S.step].lens==='p')showPick(S.pick);
+}
+function renderCore(){
+  renderHead();const A=S.A;
+  $('teach').textContent=lessonText(S.lens);
+  const show=(id,v)=>$(id).style.display=v?'block':'none';
+  show('handle',false);show('tagL',false);show('tagR',false);top.style.display='none';
+  ox.clearRect(0,0,ov.width,ov.height);
+  if(!A){$('ctl').innerHTML='';$('facts').innerHTML='';return}
+  const {w,h,d}=A,img=bx.createImageData(w,h),o=img.data;const L=A.L;
+  const grayFill=(dim=1)=>{for(let p=0,i=0;p<L.length;p++,i+=4){const v=grayOf(L[p])*dim;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}};
+  const colourFill=(dim=1)=>{for(let i=0;i<o.length;i+=4){o[i]=d[i]*dim;o[i+1]=d[i+1]*dim;o[i+2]=d[i+2]*dim;o[i+3]=255}};
+  let ctl='',facts='';
+  switch(S.lens){
+   case'v':{const n=S.vmode==='gray'?0:S.vmode==='notan'?2:S.n,cnt=new Array(n||10).fill(0);
+     for(let p=0,i=0;p<L.length;p++,i+=4){let v;if(n){const b=n===2?(L[p]<S.thresh?0:1):Math.min(n-1,Math.floor(L[p]/100*n));cnt[b]++;v=n===2?grayOf(b?88:18):grayOf((b+.5)*100/n);if(S.only>=0&&S.lens==='v'&&b!==S.only)v=232}else{v=grayOf(L[p]);cnt[Math.min(9,Math.floor(L[p]/10))]++}o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}
+     bx.putImageData(img,0,0);tx.drawImage(src,0,0);top.style.display='block';top.style.clipPath=`inset(0 0 0 ${S.split}%)`;
+     $('handle').style.left=`calc(${S.split}% - 1px)`;show('handle',true);show('tagL',true);show('tagR',true);
+     $('tagL').textContent=n?n+' values':'Grayscale';
+     ctl=`<div class="row">${[['gray','Grayscale'],['bands','Value steps'],['notan','Notan']].map(([m,t])=>`<button data-vm="${m}" aria-pressed="${S.vmode===m}">${t}</button>`).join('')}</div>`+
+      (S.vmode==='bands'?`<div class="row">${[3,5,7,9].map(k=>`<button data-n="${k}" aria-pressed="${S.n===k}">${k} steps</button>`).join('')}</div>`:'')+
+      (S.vmode==='notan'?`<label class="l" for="th">Light / dark split <span>${S.thresh}</span></label><input type="range" id="th" min="10" max="90" value="${S.thresh}">`:'')+
+      `<p class="note">Drag across the painting to compare values with colour.</p>`;
+     const k=n||10,tot=L.length;facts='<h3>Value map</h3><div class="sws">'+Array.from({length:k},(_,b)=>k-1-b).map(b=>{const g=n?(n===2?grayOf(b?88:18):grayOf((b+.5)*100/n)):grayOf(b*10+5),pc=Math.round(cnt[b]/tot*100);
+       return`<div class="sw"><span class="c" style="background:rgb(${g},${g},${g});color:${g>128?'#000':'#fff'}">${n?b+1:b*10}</span><span class="bar"><i style="width:${pc}%"></i></span><b>${pc}%</b></div>`}).join('')+'</div><p class="note">1 is darkest. Values use perceptual lightness (CIE L*).</p>';break}
+   case'c':{colourFill(.92);bx.putImageData(img,0,0);
+     if(S.heat){const hi=ox.createImageData(w,h),q=hi.data;for(let p=0,i=0;p<L.length;p++,i+=4){const v=A.heat[p];q[i]=255;q[i+1]=120*(1-v);q[i+2]=40;q[i+3]=v>.35?(v-.35)*300:0}ox.putImageData(hi,0,0)}
+     ox.save();ox.strokeStyle='rgba(255,255,255,.85)';ox.lineWidth=Math.max(1,w/600);ox.setLineDash([w/90,w/140]);
+     const ln=(a,b,c,e)=>{ox.beginPath();ox.moveTo(a*w,b*h);ox.lineTo(c*w,e*h);ox.stroke()};
+     if(S.grid==='thirds')for(const t of[1/3,2/3]){ln(t,0,t,1);ln(0,t,1,t)}
+     if(S.grid==='golden')for(const t of[.382,.618]){ln(t,0,t,1);ln(0,t,1,t)}
+     if(S.grid==='diag'){ln(0,0,1,1);ln(1,0,0,1);ln(0,0,.5,1);ln(1,0,.5,1)}
+     ox.restore();
+     A.peaks.forEach(([x,y],i)=>{const r=w/30;ox.lineWidth=w/300;ox.strokeStyle='#fff';ox.fillStyle='rgba(194,65,42,.9)';ox.beginPath();ox.arc(x*w,y*h,r,0,7);ox.fill();ox.stroke();ox.fillStyle='#fff';ox.font=`600 ${r}px Work Sans,sans-serif`;ox.textAlign='center';ox.textBaseline='middle';ox.fillText(i+1,x*w,y*h+1)});
+     ctl=`<div class="row">${[['thirds','Thirds'],['golden','Golden section'],['diag','Diagonals'],['none','No grid']].map(([g,t])=>`<button data-g="${g}" aria-pressed="${S.grid===g}">${t}</button>`).join('')}</div><div class="row"><button data-heat aria-pressed="${S.heat}">Weight map</button></div>`;
+     facts=`<p class="note">Orange glow = visual weight (contrast and colour that pull the eye). Numbered circles = the three strongest focal areas, measured from the image.</p>`;break}
+   case'k':{if(S.kmode==='temp'){for(let p=0,i=0;p<L.length;p++,i+=4){const g=grayOf(L[p])*.8,t=A.warm[p];o[i]=g+(t>0?t*300:0);o[i+1]=g+(t>0?t*90:-t*60);o[i+2]=g+(t<0?-t*320:0);o[i+3]=255}}
+     else if(S.kmode==='sat'){for(let p=0,i=0;p<L.length;p++,i+=4){const v=A.sat[p]*255;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}}
+     else if(S.swatch>=0){for(let p=0,i=0;p<L.length;p++,i+=4){if(A.lbl[p]===S.swatch){o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2]}else{const g=grayOf(L[p])*.35;o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}}
+     else colourFill();bx.putImageData(img,0,0);
+     ctl=`<div class="row">${[['colour','Colour'],['temp','Warm / cool'],['sat','Intensity']].map(([m,t])=>`<button data-km="${m}" aria-pressed="${S.kmode===m}">${t}</button>`).join('')}</div>`;
+     facts='<h3>Main colours</h3><div class="sws">'+A.pal.map(c=>{const pc=Math.round(c.pct*100);return`<button class="sw" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span class="bar"><i style="width:${pc}%"></i></span><b>${pc}%</b></button>`}).join('')+
+       `</div><p class="note">Tap a colour to see where it is used. Warm areas: ${Math.round(A.stats.warm*100)}%, cool: ${Math.round(A.stats.cool*100)}%.</p>`;break}
+   case'l':{grayFill(.55);for(let p=0,i=0;p<L.length;p++,i+=4){if(L[p]>=A.p95){o[i]=255;o[i+1]=215;o[i+2]=90}else if(L[p]<=A.p10){o[i]=40;o[i+1]=70;o[i+2]=170}}bx.putImageData(img,0,0);
+     const[lx,ly]=A.light,r=w/28;ox.strokeStyle='#fff';ox.lineWidth=w/350;ox.fillStyle='rgba(255,215,90,.95)';ox.beginPath();ox.arc(lx*w,ly*h,r,0,7);ox.fill();ox.stroke();
+     for(let a=0;a<12;a++){const c=Math.cos(a*Math.PI/6),s=Math.sin(a*Math.PI/6);ox.beginPath();ox.moveTo(lx*w+c*r*1.4,ly*h+s*r*1.4);ox.lineTo(lx*w+c*r*2,ly*h+s*r*2);ox.stroke()}
+     if(A.dark){const[dx,dy]=A.dark;ox.setLineDash([w/80,w/120]);ox.beginPath();ox.moveTo(lx*w,ly*h);ox.lineTo(dx*w,dy*h);ox.stroke();ox.setLineDash([]);ox.fillStyle='rgba(40,70,170,.95)';ox.beginPath();ox.arc(dx*w,dy*h,r*.6,0,7);ox.fill();ox.stroke()}
+     facts='<p class="note">Yellow = brightest 5% (highlights). Blue = darkest 10% (deepest shadows). The sun marks the centre of the brightest light; the dashed line runs to the centre of the deepest darks.</p>';break}
+   case'e':{const t=S.ethr*2.2;if(S.emode==='only'){for(let p=0,i=0;p<L.length;p++,i+=4){const v=A.mag[p]>t?Math.min(255,A.mag[p]*2):0;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}}
+     else{for(let p=0,i=0;p<L.length;p++,i+=4){if(A.mag[p]>t){o[i]=255;o[i+1]=90;o[i+2]=60}else{const g=grayOf(L[p])*.6;o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}}bx.putImageData(img,0,0);
+     ctl=`<div class="row"><button data-em="over" aria-pressed="${S.emode==='over'}">On the painting</button><button data-em="only" aria-pressed="${S.emode==='only'}">Edges only</button></div><label class="l" for="et">Show edges harder than <span>${S.ethr}</span></label><input type="range" id="et" min="5" max="80" value="${S.ethr}">`;
+     facts=`<p class="note">Raise the slider to keep only the hardest edges: those are where the artist wants your eye. About ${Math.round(A.stats.hard*100)}% of the surface has hard edges.</p>`;break}
+   case'b':{if(S.tex){for(let p=0,i=0;p<L.length;p++,i+=4){const v=Math.min(1,A.tex[p]/18);o[i]=40+215*v;o[i+1]=30+150*v*v;o[i+2]=50*(1-v);o[i+3]=255}}else colourFill();bx.putImageData(img,0,0);
+     ctl=`<div class="row"><button data-tex aria-pressed="${S.tex}">Texture map</button></div><p class="note">Move over the painting to look through the loupe (3× zoom).</p>`;break}
+   case'm':{colourFill();bx.putImageData(img,0,0);const s=A.stats;
+     const f=(n,v,txt)=>`<div class="fact"><span>${n}</span><span class="bar"><i style="width:${Math.round(v*100)}%"></i></span><b>${txt}</b></div>`;
+     facts='<h3>Measured mood</h3>'+f('Lightness',s.mean/100,s.mean>62?'High key':s.mean<40?'Low key':'Mid key')+f('Value contrast',s.range/100,s.range>70?'Strong':s.range>45?'Moderate':'Gentle')+f('Warmth',s.warm/(s.warm+s.cool||1),s.warm>s.cool?'Warm':'Cool')+f('Colour intensity',Math.min(1,s.sat*1.6),s.sat>.4?'Vivid':s.sat>.22?'Moderate':'Muted');break}
+   case'p':{colourFill();bx.putImageData(img,0,0);facts='';ctl=guideHtml();break}
+   default:{colourFill();bx.putImageData(img,0,0);const s=A.stats;facts=`<p class="note">Measured: ${s.mean>62?'high':s.mean<40?'low':'mid'}-key, value contrast ${Math.round(s.range)} / 100, ${Math.round(s.warm*100)}% warm areas. Work through the lenses in order, then try the Paint it guide.</p>`}
+  }
+  $('ctl').innerHTML=ctl;$('facts').innerHTML=facts;
+  if(S.lens==='p')bindGuide();
+}
+
+// ---------- Paint it guide + mixing helper ----------
+function guideFor(){const p=cur();if(p.G)return{...p.G,paints:ARTISTS[p.a].paints,pig:ARTISTS[p.a].pig,note:ARTISTS[p.a].note};
+  const g=S.claude&&S.claude.guide;if(g)return{size:g.size,ground:g.ground,steps:g.steps||[],mixes:(g.mixes||[]).filter(m=>/^#[0-9a-f]{6}$/i.test(m[2]||'')),paints:g.paints||[],pig:Object.keys(PIGMENTS)};
+  return{size:'Start small, about 30 × 40 cm, so you can finish a full study in one or two sittings.',ground:'Tone the surface with a thin wash close to the picture’s middle value.',
+   steps:['Draw the big shapes only, using the composition lens as a guide.','Paint a 3-value block-in: darks first, then middles, then lights.','Match the main colours from the palette lens, biggest areas first.','Soften or sharpen edges to match the edge lens.','Add the brightest lights and accents last.'],mixes:[],paints:Object.values(PIGMENTS).map(p=>p[0]),pig:Object.keys(PIGMENTS)}}
+function nearestCluster(hex){const A=S.A,l=lab(...hexRgb(hex));let b=A.pal[0],bd=1e9;for(const c of A.pal){const dd=dE(l,c.lab);if(dd<bd){bd=dd;b=c}}return b}
+function guideHtml(){const g=guideFor(),pp=g.paints||[];
+  const pigDot=n=>{const e=Object.values(PIGMENTS).find(p=>n.toLowerCase().startsWith(p[0].toLowerCase()));return e?`<i style="background:${e[1]}"></i>`:'<i></i>'};
+  return`<div class="guide">
+   <div><h3>Size and where to start</h3><p class="note" style="font-size:15px;color:inherit"></p></div>
+   <div><h3>Surface</h3><p class="note" style="font-size:15px;color:inherit"></p></div>
+   <div><h3>Paints</h3><div class="paints">${pp.map(n=>`<span class="paint">${pigDot(n)}${esc(n)}</span>`).join('')}</div>${g.note?`<p class="note" style="margin-top:6px">${esc(g.note)}</p>`:''}
+    <p class="note" style="margin-top:6px">Brushes: a 1 in flat for big areas, a no. 8 filbert for shapes, a no. 2 round for details, and a palette knife.</p></div>
+   <div><h3>Steps</h3><ol>${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+   ${g.mixes.length?`<div><h3>Colour mixes</h3><p class="note">Left: target mix. Right: the closest colour measured in the painting.</p>${g.mixes.map((m,i)=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b><br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')}</div>`:''}
+   <div><h3>Mix any colour you see</h3><div class="picker" id="pk"><span class="c" id="pkc" style="background:var(--line)"></span><span id="pkt">Tap the painting to pick a colour and get a starting mix from this palette.</span></div></div></div>`}
+function bindGuide(){const g=guideFor(),ps=$('ctl').querySelectorAll('.guide > div > p.note');ps[0].textContent=g.size||'';ps[1].textContent=g.ground||'';
+  if(S.swatch>=0){const A=S.A,img=bx.createImageData(A.w,A.h),o=img.data;for(let p=0,i=0;p<A.L.length;p++,i+=4){if(A.lbl[p]===S.swatch){o[i]=A.d[i];o[i+1]=A.d[i+1];o[i+2]=A.d[i+2]}else{const v=grayOf(A.L[p])*.35;o[i]=o[i+1]=o[i+2]=v}o[i+3]=255}bx.putImageData(img,0,0)}
+  if(S.pick)showPick(S.pick)}
+const PL={};for(const[k,[n,h]]of Object.entries(PIGMENTS))PL[k]=hexRgb(h).map(v=>Math.max(.004,lin[v]));
+function mixAdvice(rgb){const g=guideFor(),keys=(g.pig||Object.keys(PIGMENTS)).filter(k=>k!=='white'&&PL[k]),tl=lab(...rgb),W=PL.white;
+  let best=null;const ts=[1,.75,.67,.5,.33,.25],ws=[0,.1,.2,.3,.45,.6,.75,.85,.92];
+  for(let i=0;i<keys.length;i++)for(let j=i;j<keys.length;j++)for(const t of(i===j?[1]:ts))for(const w of ws){
+    const a=PL[keys[i]],b=PL[keys[j]],m=[0,1,2].map(c=>Math.exp((1-w)*(t*Math.log(a[c])+(1-t)*Math.log(b[c]))+w*Math.log(W[c])));
+    const e=dE(tl,lab(...m.map(toByte)));if(!best||e<best.e)best={e,i:keys[i],j:keys[j],t,w,m}}
+  const nm=k=>PIGMENTS[k][0],r=best.t,ratio=r===1?'':r===.75?'3 parts ':r===.67?'2 parts ':r===.5?'equal parts ':r===.33?'1 part ':'1 part ';
+  let s=best.i===best.j||r===1?nm(best.i):`${ratio}${nm(best.i)} with ${r===.5?'':r>.5?'1 part ':r===.33?'2 parts ':'3 parts '}${nm(best.j)}`;
+  const wt=best.w===0?'no white':best.w<.25?'a touch of white':best.w<.5?'some white':best.w<.8?'plenty of white':'mostly white, tinted with the colour';
+  return{text:`${s}, ${wt}.`,hex:rgbHex(best.m.map(toByte)),e:best.e}}
+function showPick(pk){const{rgb,L}=pk,a=mixAdvice(rgb),step=Math.min(9,Math.floor(L/100*9)+1);
+  const c=$('pkc'),t=$('pkt');if(!c)return;c.style.background=rgbHex(rgb);
+  t.innerHTML=`<b>Value ${step} of 9.</b> Try: ${esc(a.text)} <span class="note">${a.e>14?'This palette can only get close; adjust by eye.':'A starting point; adjust by eye, since real paints mix differently on screen.'}</span>`}
+
+// ---------- Start here: guided walkthrough ----------
+function shares(n){const c=new Array(n).fill(0),L=S.A.L;for(let p=0;p<L.length;p+=2)c[Math.min(n-1,Math.floor(L[p]/100*n))]++;const t=c.reduce((a,b)=>a+b,0)||1;return c.map(v=>Math.round(v/t*100))}
+function paintsHtml(g){const pig=n=>{const e=Object.values(PIGMENTS).find(p=>n.toLowerCase().startsWith(p[0].toLowerCase()));return e?`<i style="background:${e[1]}"></i>`:'<i></i>'};
+  return`<div class="paints">${(g.paints||[]).map(n=>`<span class="paint">${pig(n)}${esc(n)}</span>`).join('')}</div>${g.note?`<p class="note">${esc(g.note)}</p>`:''}`}
+function mixesHtml(g){if(!g.mixes.length)return'';return g.mixes.map(m=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b><br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')}
+function darkestMix(g){let b=null,bl=1e9;for(const m of g.mixes){const l=lab(...hexRgb(m[2]))[0];if(l<bl){bl=l;b=m}}return b?b[1].toLowerCase():'ultramarine blue and burnt umber'}
+const STEPS=[
+ {t:'Gather your colours',lens:'k',set(){S.kmode='colour'},body(){const g=guideFor();
+   return`<p>You need these tube colours. Lay them out around the edge of your palette in the same order every time, light to dark, with a generous pile of white.</p>${paintsHtml(g)}
+   <h3>The main colours in this painting</h3><p class="note">Each comes with a starting mix from the paints above. Tap one to see where it is used.</p>`+
+   S.A.pal.map(c=>{const a=mixAdvice(c.rgb.map(Math.round));return`<button class="sw2" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span><b>${Math.round(c.pct*100)}% of the picture.</b> ${esc(a.text)}</span></button>`}).join('')}},
+ {t:'Make a value scale',lens:'v',set(){S.vmode='bands';S.n=9;S.split=100},body(){const g=guideFor();
+   return`<p>Before you paint the picture, paint a value scale: nine squares in a row, from pure white (9) down to your darkest mix (1), each an even step darker than the last. Use only white and your darkest mix: ${esc(darkestMix(g))}.</p>
+   <div class="scale">${Array.from({length:9},(_,i)=>{const v=grayOf((i+.5)*100/9);return`<span style="background:rgb(${v},${v},${v});color:${v>128?'#000':'#fff'}">${i+1}</span>`}).join('')}</div>
+   <p>This strip is your ruler. Every colour you mix later gets checked against it. The painting is shown here in the same nine steps; hover or tap it to read any value.</p>`}},
+ {t:'See the big value pattern',lens:'v',set(){S.vmode='bands';S.n=3;S.split=100},body(){const[d,m,l]=shares(3);
+   return`<p>Squint at the painting. Under all the detail, it rests on just three values. Here the darks cover <b>${d}%</b>, the middles <b>${m}%</b> and the lights <b>${l}%</b>.</p>
+   <p>Make a small thumbnail sketch, about 5 × 7 cm, in pencil with only three pressures: light, medium and hard. If your thumbnail reads like the picture on the left, the design of your painting will hold together.</p>`}},
+ {t:'Read the value of each shape',lens:'v',set(){S.vmode='bands';S.n=5;S.split=50},body(){
+   return`<p>Now go shape by shape. Hover or tap each large shape on the painting and read its value number. Write that number inside the matching shape on your thumbnail.</p>
+   <p>Drag the divider across the painting to compare value and colour. A colour can look bright yet be a middle value: that is the most common mistake when copying.</p>`}},
+ {t:'Draw the big shapes',lens:'c',set(){S.grid='thirds';S.heat=false},body(){const p=cur();
+   return`<p>Draw the same thirds grid lightly on your canvas. Then, with a thin brush and a pale, thinned colour, draw only the five to eight biggest shapes. A boat is one shape and a mass of trees is one shape: no detail yet.</p>
+   <p>Use the grid lines to check where each shape starts and ends. The numbered circles show the focal areas; place them carefully.</p>${p.G?`<p class="note">For this painting: ${esc(p.G.steps[0])}</p>`:''}`}},
+ {t:'Block in: darks, then middles, then lights',lens:'v',set(){S.vmode='bands';S.n=3;S.split=100;if(S.only<0)S.only=0},body(){const lab_=['Darks','Middles','Lights'];
+   return`<div class="row">${lab_.map((t,i)=>`<button data-only="${i}" aria-pressed="${S.only===i}">${i+1}. ${t}</button>`).join('')}</div>
+   <p>${['Start with the darks shown on the painting. Fill each dark shape with flat, thin colour at value 1 to 3 on your scale.','Next the middles. Match each one to values 4 to 6 on your scale before it goes on.','Finish with the lights, values 7 to 9. Use thicker paint here; lights look best with body.'][S.only]}</p>
+   <p class="note">Cover the whole canvas with flat shapes before refining anything. Step back often.</p>`}},
+ {t:'Mind your contrast',lens:'l',set(){},body(){const s=S.A.stats;
+   return`<p>Your eye goes where the lightest light meets the darkest dark. Yellow marks the brightest 5% of this painting and blue the darkest 10%.</p>
+   <p>Save your strongest contrast for the centre of interest. Elsewhere, keep neighbouring values closer together so the background doesn't compete. This painting's overall contrast is ${s.range>70?'strong':s.range>45?'moderate':'gentle'} (${Math.round(s.range)} of 100).</p>
+   <p class="note">Check: squint at your canvas. Does your eye land in the same place as in the original?</p>`}},
+ {t:'Mix the colour of each shape',lens:'p',set(){},body(){const g=guideFor();
+   return`<p>Now bring in colour, shape by shape, keeping each one at the value you planned. Mix the colour, dab it next to the matching step on your value scale and squint. Adjust until the value matches, then paint.</p>
+   ${g.mixes.length?'<h3>Mixes for this painting</h3><p class="note">Left: target mix. Right: the closest colour measured in the painting.</p>'+mixesHtml(g):''}
+   <div class="picker"><span class="c" id="pkc" style="background:var(--line)"></span><span id="pkt">Tap any spot on the painting for its value and a starting mix.</span></div>`}},
+ {t:'Edges and final accents',lens:'e',set(){S.emode='over';S.ethr=40},body(){const p=cur();
+   return`<p>Red marks the hardest edges in the original. Keep those crisp on your canvas and soften the rest by gently dragging a clean, dry brush along them.</p>
+   <p>Add the final highlights and small accents last, with thicker paint and a confident single stroke.</p>${p.G?`<p class="note">For this painting: ${esc(p.G.steps[p.G.steps.length-1])}</p>`:''}`}},
+ {t:'Step back and compare',lens:'v',set(){S.vmode='bands';S.n=3;S.split=50},body(){
+   return`<p>Put your painting beside the screen and squint at both. Check, in this order:</p>
+   <ol><li>Are the three big value masses in the same places?</li><li>Is your strongest contrast at the focal point?</li><li>Do the colours have the same warm and cool balance?</li><li>Are the hard edges in the same places?</li></ol>
+   <p>Fix the biggest difference first, then stop. A finished study teaches more than an overworked one.</p>`}}
+];
+
+// ---------- Claude for uploads ----------
+async function upload(f){
+  if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f);let i;try{i=await loadImg(u,false)}catch(e){return}
+  S.up={id:'upload',title:f.name.replace(/\.[^.]+$/,''),file:f};S.claude=null;S.artist='upload';S.pid='upload';imgCache.upload=i;renderPicker();setImage(i);
+}
+async function askClaude(){
+  if(!CAP.sample||S.busy)return;S.busy=true;renderWho();
+  try{const c=document.createElement('canvas'),k=Math.min(1,1024/Math.max(src.width,src.height));c.width=src.width*k;c.height=src.height*k;c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const s=S.A.stats;
+    const prompt=`You are a patient fine art teacher. Look at the attached painting a student uploaded.
+1. Identify the most likely artist and style from visual evidence (brushwork, palette, subject, composition). If unsure, give your best guess and say low confidence; if it looks like a student or unknown work, say "Unknown" and name the closest style.
+2. Write a lesson for a student, plain language, 2 or 3 sentences per item: o overview, c composition, v value structure, k colour and palette, l light and shadow, e edges, b brushwork, m mood, t the artist's technique.
+3. Write a how-to-paint-it guide: recommended canvas size and whether to start small or big; the ground/toning; a paint list (6 to 9 tube colours, common modern names such as Titanium white, Ultramarine blue, Cadmium yellow light, Yellow ochre, Burnt umber, Alizarin crimson, Viridian); 6 to 8 steps in painting order; 4 or 5 colour mixes for specific named regions of THIS painting, each with a recipe from the paint list and the target colour as a hex code.
+Measured facts to ground you: mean lightness ${s.mean.toFixed(0)}/100, value contrast ${s.range.toFixed(0)}, warm areas ${Math.round(s.warm*100)}%, main colours ${S.A.pal.map(p=>rgbHex(p.rgb)).join(', ')}.
+Return only JSON: {"artist":"","confidence":"low|medium|high","style":"","title_guess":"","reasoning":"one sentence","lessons":{"o":"","c":"","v":"","k":"","l":"","e":"","b":"","m":"","t":""},"guide":{"size":"","ground":"","paints":[""],"steps":[""],"mixes":[["region name","recipe","#rrggbb"]]}}`;
+    let out;try{out=await CAP.sample.json(prompt,{images:[blob],modelTier:'complex'})}catch(e){const r=await CAP.sample(prompt,{images:[blob],modelTier:'complex'});out=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+    S.claude=out;S.up.title=out.title_guess||S.up.title;
+  }catch(e){S.claude=null;$('whoBox').innerHTML='<p class="note">Claude could not answer just now. The measured lessons below still work; try again in a minute.</p>';S.busy=false;render();return}
+  S.busy=false;render();
+}
+
+// ---------- interaction ----------
+let drag=false;const eff=()=>S.lens==='s'?STEPS[S.step].lens:S.lens;
+const pos=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+stage.addEventListener('pointerdown',e=>{if(!S.A)return;const[x,y]=pos(e);if(eff()==='v'){drag=true;stage.setPointerCapture(e.pointerId);S.split=Math.max(0,Math.min(100,Math.round(x*1000)/10));top.style.clipPath=`inset(0 0 0 ${S.split}%)`;$('handle').style.left=`calc(${S.split}% - 1px)`}
+  if(eff()==='p'){const A=S.A,px=Math.floor(x*A.w),py=Math.floor(y*A.h),i=(py*A.w+px)*4;S.pick={rgb:[A.d[i],A.d[i+1],A.d[i+2]],L:A.L[py*A.w+px]};showPick(S.pick);drawMark(x,y)}});
+stage.addEventListener('pointerup',()=>drag=false);
+stage.addEventListener('pointerleave',()=>{$('probe').style.display='none';if(eff()==='b')ox.clearRect(0,0,ov.width,ov.height)});
+stage.addEventListener('pointermove',e=>{const A=S.A;if(!A)return;const[x,y,r]=pos(e);if(x<0||x>1||y<0||y>1)return;
+  if(drag&&eff()==='v'){S.split=Math.round(x*1000)/10;top.style.clipPath=`inset(0 0 0 ${S.split}%)`;$('handle').style.left=`calc(${S.split}% - 1px)`}
+  const Lv=A.L[Math.floor(y*A.h)*A.w+Math.floor(x*A.w)],pr=$('probe');pr.textContent=`Value ${Math.min(9,Math.floor(Lv/100*9)+1)} of 9 · L* ${Math.round(Lv)}`;pr.style.display='block';
+  pr.style.left=Math.min(r.width-pr.offsetWidth-6,x*r.width+14)+'px';pr.style.top=Math.max(6,y*r.height-36)+'px';
+  if(eff()==='b'){const R=A.w/9,cx=x*A.w,cy=y*A.h;ox.clearRect(0,0,ov.width,ov.height);ox.save();ox.beginPath();ox.arc(cx,cy,R,0,7);ox.clip();ox.drawImage(src,cx-R/3,cy-R/3,2*R/3,2*R/3,cx-R,cy-R,2*R,2*R);ox.restore();ox.lineWidth=A.w/250;ox.strokeStyle='#fff';ox.beginPath();ox.arc(cx,cy,R,0,7);ox.stroke()}});
+function drawMark(x,y){const A=S.A;ox.clearRect(0,0,ov.width,ov.height);ox.lineWidth=A.w/250;ox.strokeStyle='#fff';ox.beginPath();ox.arc(x*A.w,y*A.h,A.w/45,0,7);ox.stroke();ox.strokeStyle='#000';ox.beginPath();ox.arc(x*A.w,y*A.h,A.w/45+A.w/250,0,7);ox.stroke()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+  if(ds.a){S.artist=ds.a;if(ds.a!=='upload'){const p=PAINTINGS.find(p=>p.a===ds.a);S.pid=p.id;save();renderPicker();openPainting(p)}else{renderPicker();if(S.up){S.pid='upload';setImage(imgCache.upload)}else $('upFile').click()}return}
+  if(ds.p){S.pid=ds.p;save();renderCards();openPainting(PAINTINGS.find(p=>p.id===ds.p));return}
+  if(ds.l){S.lens=ds.l;S.swatch=-1;S.only=-1;save();render();return}
+  if(ds.step){S.step=Math.max(0,Math.min(STEPS.length-1,S.step+ +ds.step));S.swatch=-1;S.only=-1;S.pick=null;render();return}
+  if(ds.go){S.step=+ds.go;S.swatch=-1;S.only=-1;S.pick=null;render();return}
+  if(ds.only){S.only=+ds.only;render();return}
+  if(ds.vm){S.vmode=ds.vm;render()}if(ds.n){S.n=+ds.n;render()}if(ds.g){S.grid=ds.g;render()}if('heat'in ds){S.heat=!S.heat;render()}
+  if(ds.km){S.kmode=ds.km;S.swatch=-1;render()}if(ds.sw){S.kmode='colour';S.swatch=S.swatch===+ds.sw?-1:+ds.sw;render()}
+  if(ds.em){S.emode=ds.em;render()}if('tex'in ds){S.tex=!S.tex;render()}
+  if(ds.where){S.swatch=S.swatch===+ds.where?-1:+ds.where;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='th'){S.thresh=+e.target.value;render()}if(e.target.id==='et'){S.ethr=+e.target.value;render()}});
+stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('drop')});
+stage.addEventListener('dragleave',()=>stage.classList.remove('drop'));
+stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('drop');const f=e.dataTransfer.files[0];if(!f)return;const p=cur();if(p&&p.id!=='upload'&&!imgCache[p.id])attach(p,f);else upload(f)});
+document.addEventListener('keydown',e=>{if(S.lens==='v'&&document.activeElement===stage&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){S.split=Math.max(0,Math.min(100,S.split+(e.key==='ArrowLeft'?-5:5)));render();e.preventDefault()}});
+stage.tabIndex=0;
+
+renderPicker();openPainting(cur());
+if(window.claude&&claude.use){
+  claude.use('sample').then(s=>{CAP.sample=s;renderWho()}).catch(()=>{});
+  Promise.all([claude.use('db'),claude.use('assets')]).then(([db,as])=>{CAP.db=db;CAP.assets=as;const p=cur();if(p&&p.id!=='upload'&&!imgCache[p.id])openPainting(p)}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>

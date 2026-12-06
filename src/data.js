@@ -3,16 +3,16 @@
 const W = (p, n) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${p}/${n}/1280px-${n}`;
 
 const ARTISTS = {
-  turner: { name: "J. M. W. Turner", life: "1775–1851",
+  turner: { move: 'Romanticism', hist: 'Turner trained as a topographical watercolourist and became the most daring landscape painter of his age. Romantic artists valued emotion, the sublime power of nature and imagination over calm classical order. Late in life his work dissolved into light and atmosphere, decades before the Impressionists.', name: "J. M. W. Turner", life: "1775–1851",
     paints: ["Titanium white", "Cadmium yellow (for his chrome yellow)", "Yellow ochre", "Cadmium red (for vermilion)", "Alizarin crimson", "Burnt sienna", "Burnt umber", "Ultramarine blue"],
     pig: ["white", "cadY", "ochre", "cadR", "aliz", "bSienna", "bUmber", "ultra"] },
-  monet: { name: "Claude Monet", life: "1840–1926",
+  monet: { move: 'Impressionism', hist: 'Monet led the Impressionists, who painted outdoors to catch passing light, using broken strokes of bright colour and leaving out black. They rejected the dark, smooth finish taught by the academies. In his later years he painted series of the same subject at different times of day.', name: "Claude Monet", life: "1840–1926",
     paints: ["Titanium white", "Cadmium yellow light", "Cadmium red", "Alizarin crimson", "Viridian", "Ultramarine blue", "Cobalt blue"],
     pig: ["white", "cadYL", "cadR", "aliz", "viridian", "ultra", "cobalt"], note: "Monet left out black and earth colours. Darks come from mixing complements, such as ultramarine with alizarin and viridian." },
-  vangogh: { name: "Vincent van Gogh", life: "1853–1890",
+  vangogh: { move: 'Post-Impressionism', hist: 'Van Gogh painted for only about ten years, producing around 860 oil paintings. He learned from the Impressionists and Japanese prints, then used bold colour, outlines and rhythmic strokes to express emotion. His work shaped Expressionism and much of modern art.', name: "Vincent van Gogh", life: "1853–1890",
     paints: ["Titanium white", "Cadmium yellow light", "Cadmium yellow", "Cadmium orange", "Alizarin crimson", "Viridian", "Ultramarine blue", "Cerulean blue", "Burnt umber"],
     pig: ["white", "cadYL", "cadY", "cadO", "aliz", "viridian", "ultra", "cerulean", "bUmber"] },
-  constable: { name: "John Constable", life: "1776–1837",
+  constable: { move: 'Romantic naturalism', hist: 'Constable painted the real countryside of Suffolk and made hundreds of oil sketches outdoors, especially of clouds. He wanted landscapes to be truthful rather than idealised. French painters, including the Barbizon school and later the Impressionists, learned from his fresh colour and broken touch.', name: "John Constable", life: "1776–1837",
     paints: ["Titanium white", "Yellow ochre", "Raw sienna", "Light red", "Cadmium red (for vermilion)", "Burnt umber", "Ultramarine blue", "Viridian"],
     pig: ["white", "ochre", "rSienna", "lightRed", "cadR", "bUmber", "ultra", "viridian"] }
 };
@@ -31,6 +31,7 @@ const PAINTINGS = [
    img: W("3/30", "The_Fighting_Temeraire%2C_JMW_Turner%2C_National_Gallery.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg",
    L: {
+    h: "Painted in 1839, when steam was replacing sail, the picture was read at once as a farewell to Nelson's navy. Turner was in his sixties and moving towards pure light and colour. He kept this painting all his life and called it his 'darling'. Romantic painters used real events to stir big emotions about time, loss and nature's power.",
     o: "An old warship from the Battle of Trafalgar is towed up the Thames to be broken up. Turner sets the pale, ghostly ship against a blazing sunset, led by a small dark steam tug. The old age of sail meets the new age of steam in one picture.",
     c: "The canvas splits into two halves: cool ship and sky on the left, fiery sunset on the right. The boats sit low and left of centre on a wide, empty river. Tall masts give verticals against the long horizontals of water and horizon. Turn on the weight map and see how the tug and the sun pull the eye.",
     v: "In three values it reads simply: light sky and water, a middle-value ship, and a dark tug with its reflection. The ship is barely darker than the sky, which is why it looks like a ghost. The tug is the darkest note, so the eye lands there first.",
@@ -60,6 +61,7 @@ const PAINTINGS = [
    img: W("9/96", "Turner_-_Rain%2C_Steam_and_Speed_-_National_Gallery_file.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Turner_-_Rain,_Steam_and_Speed_-_National_Gallery_file.jpg",
    L: {
+    h: 'The Great Western Railway was only a few years old, and trains were the fastest things people had seen. Turner, nearly 70, painted modern technology with the same awe he gave storms and seas. Its blurred, dissolved forms later made it a favourite of the Impressionists and of 20th-century abstract painters.',
     o: "A steam train rushes towards us across Maidenhead Railway Bridge in a rainstorm. Turner dissolves almost everything into light and weather, except the dark engine: a new symbol of speed.",
     c: "One strong diagonal does the work. The bridge runs from the middle distance into the lower right corner, pulling the eye through space towards you. The old road bridge on the left is low and soft, a slow counterpoint to the fast railway.",
     v: "Almost the whole picture lives in light and middle values. The engine's dark front is the only small, true dark, so it becomes the focal point. In three values you see a large light field cut by one dark wedge.",
@@ -88,6 +90,7 @@ const PAINTINGS = [
    img: W("5/59", "Monet_-_Impression%2C_Sunrise.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg",
    L: {
+    h: "Shown at the first independent exhibition in Paris in 1874, outside the official Salon. A critic mocked its title and called the group 'Impressionists', and the name stuck. Monet wanted to capture a fleeting effect of light and air in one quick sitting, not a finished, polished scene. Portable paint tubes and new pigments made painting outdoors possible.",
     o: "The harbour of Le Havre at dawn, painted quickly from a window. Its title gave Impressionism its name. A small orange sun floats in blue-grey haze above dark rowing boats.",
     c: "Simple layers: hazy sky, distant cranes and masts, then water. Small boats step from the lower left towards the middle, leading to the sun and its reflection. Most of the canvas is open, quiet space.",
     v: "The famous lesson: switch to grayscale and the sun almost disappears. Its value is nearly the same as the sky around it. Monet made it glow with colour, not with lightness. The boats are the only true darks.",
@@ -115,6 +118,7 @@ const PAINTINGS = [
    img: W("5/53", "Bridge_over_a_Pond_of_Water_Lilies_MET_DT1854.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Bridge_over_a_Pond_of_Water_Lilies_MET_DT1854.jpg",
    L: {
+    h: 'From 1883 Monet lived at Giverny, where he built a water garden with a Japanese-style bridge, inspired by the Japanese prints he collected. He painted it again and again in series, studying how the same view changed with light and season. This late work leads directly to his huge Water Lilies paintings.',
     o: "The Japanese footbridge in Monet's own garden at Giverny, surrounded by willows and lily pads. He painted this view many times in a series.",
     c: "The arch of the bridge runs across the upper part of the picture like a frame, and no sky is shown. The pond fills the lower part, with bands of lily pads that get smaller towards the bridge to create depth.",
     v: "Mostly middle values: greens of similar lightness. Sunlit lily pads and the bridge rail are the lightest notes, and the water under the bridge is the darkest.",
@@ -143,6 +147,7 @@ const PAINTINGS = [
    img: W("e/ea", "Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
    L: {
+    h: 'Van Gogh painted it in 1889 while staying at the asylum in Saint-Rémy, partly from his window and partly from memory. A Post-Impressionist, he used colour and brushwork to express feeling rather than to copy nature. He thought it a failure at the time; today it is one of the most famous paintings in the world.',
     o: "The view from Van Gogh's window at the asylum in Saint-Rémy, with an imagined village. A swirling sky, a crescent moon, bright stars and a flame-like cypress.",
     c: "The tall dark cypress on the left ties ground and sky together and balances the moon in the upper right. A great swirl curls across the middle of the sky. The low village and hills form a calm band along the bottom.",
     v: "Mostly middle-dark blues, so the light yellow stars and moon jump out. The cypress is the darkest value, placed against lighter sky for the strongest contrast.",
@@ -171,6 +176,7 @@ const PAINTINGS = [
    img: W("0/0b", "Wheat_Field_with_Cypresses_MET_DT1567.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Wheat_Field_with_Cypresses_MET_DT1567.jpg",
    L: {
+    h: "Painted in summer 1889 at Saint-Rémy, where cypresses fascinated him; he called them 'beautiful as an Egyptian obelisk'. Van Gogh made three versions, and this one was painted on the spot. Post-Impressionists such as Van Gogh, Gauguin and Cézanne pushed beyond Impressionism towards stronger structure and personal expression.",
     o: "A summer wheat field near Saint-Rémy, with a dark cypress, olive trees, blue hills and rolling white clouds. Van Gogh counted it among his best summer paintings.",
     c: "Horizontal bands of wheat, trees and hills, and sky. The cypress breaks the bands as a strong vertical on the right, balanced by cloud masses on the left. Curving strokes keep everything moving.",
     v: "The cypress is the dark anchor and the clouds are the lightest shapes. The wheat and sky sit in middle-light values.",
@@ -199,6 +205,7 @@ const PAINTINGS = [
    img: W("5/5e", "John_Constable_-_The_Hay_Wain_%281821%29.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay_Wain_(1821).jpg",
    L: {
+    h: 'Exhibited in London in 1821, it won little praise at home but a gold medal at the Paris Salon of 1824, where French painters such as Delacroix admired its fresh greens and broken colour. Constable painted the countryside where he grew up and believed landscape should be studied as closely as science studies nature, especially skies.',
     o: "A farm cart crosses the River Stour at Flatford in Suffolk, beside Willy Lott's cottage. Constable painted his home landscape with close attention to weather and light.",
     c: "The cottage and trees anchor the left; the wain stands in the water left of centre; the view opens to a sunlit meadow on the right. The sky takes up nearly half the canvas.",
     v: "Dark trees frame a lighter middle distance and a bright sky. The sunlit field on the right is a light note that leads the eye into depth.",
@@ -228,6 +235,7 @@ const PAINTINGS = [
    img: W("0/0e", "Salisbury_Cathedral_from_the_Bishop%27s_Grounds_MET_DP164837.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Salisbury_Cathedral_from_the_Bishop%27s_Grounds_MET_DP164837.jpg",
    L: {
+    h: "Commissioned by Constable's friend John Fisher's uncle, the Bishop of Salisbury. The bishop complained about the dark cloud in the first version, so later versions have a clearer sky. Constable painted the real English landscape in a period that prized idealised, classical scenery, and helped make everyday nature a serious subject.",
     o: "Salisbury Cathedral seen through an arch of trees in the bishop's garden. This is Constable's own later version of a picture the bishop commissioned; the bishop and his wife appear at the left.",
     c: "Trees arch around the cathedral like a natural frame. The spire rises right of centre, and cattle in the stream lead the eye in from the lower left. The opening in the frame focuses attention on the sunlit building.",
     v: "Dark framing trees against a light cathedral and bright sky. The strongest contrast is where the stone meets the trees.",
@@ -254,6 +262,6 @@ const PAINTINGS = [
 ];
 
 const LENSES = [
-  ["s", "Start here"], ["o", "Overview"], ["c", "Composition"], ["v", "Value"], ["k", "Colour"], ["l", "Light & shadow"],
-  ["e", "Edges"], ["b", "Brushwork"], ["m", "Mood"], ["t", "Technique"], ["p", "Paint it"]
+  ["s", "Start here"], ["o", "Overview"], ["c", "Composition"], ["f", "Focal & eye path"], ["v", "Value"], ["n", "Notan"], ["k", "Palette"], ["w", "Temperature"], ["l", "Light & shadow"],
+  ["e", "Edges"], ["b", "Brushwork"], ["d", "Depth"], ["m", "Mood"], ["t", "Technique"], ["h", "History"], ["p", "Paint it"]
 ];

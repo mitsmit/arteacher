@@ -91,6 +91,11 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
 .crit{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:4px}.crit.sel{border-color:var(--acc)}.crit p{margin:0;font-size:15px}.crit .tip{color:var(--mute);font-size:14px}.crit button{justify-self:start;min-height:36px;font-size:13px}
 .ch{display:flex;justify-content:space-between;gap:8px;align-items:center}.dots{display:inline-flex;gap:3px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
 .cl{margin:2px 0 6px;padding-left:1.3em;display:grid;gap:4px;font-size:15px}
+.pstrip{display:flex;height:40px;border-radius:6px;overflow:hidden}.pstrip button{min-height:0;padding:0;border:0;border-radius:0}.pstrip button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:-3px}
+.pal{display:grid;gap:6px}.pc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-size:14px;height:auto;padding:6px;background:var(--panel)}.pc .c{height:44px;border-radius:4px;border:1px solid #0002}.pc[aria-pressed=true]{background:var(--panel);color:var(--ink);outline:2px solid var(--acc)}
+.key{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.crops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crops figure{margin:0;position:relative}.crops canvas{width:100%;height:auto;border-radius:4px;display:block}.crops figcaption{position:absolute;top:4px;left:4px;background:#c2412a;color:#fff;font-size:12px;font-weight:600;padding:0 6px;border-radius:3px}
+.bands{display:grid;gap:4px}.band6{display:grid;grid-template-columns:24px 4.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px}.band6 .c{width:24px;height:20px;border-radius:3px;border:1px solid #0002}.band6 .bar{height:8px;background:var(--line);border-radius:2px;overflow:hidden}.band6 .bar i{display:block;height:100%;background:var(--acc)}.band6 b{text-align:right}
 .who{background:var(--chip);border-radius:6px;padding:12px;display:grid;gap:6px}
 .files input{position:absolute;opacity:0;width:1px;height:1px}
 .drop{outline:3px dashed var(--acc);outline-offset:-6px}
@@ -105,6 +110,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
   <nav class="side" aria-label="Paintings">
     <form id="sf" class="sf" role="search"><label for="sq" class="sl">Search any artist</label><div class="sr"><input id="sq" type="search" placeholder="e.g. Vermeer" autocomplete="off"><button class="pri" type="submit">Find</button></div></form>
     <div id="sres" class="grp"></div>
+    <div id="slib" class="grp slib"></div>
     <div id="side" class="lists"></div>
   </nav>
   <div class="main">
@@ -139,16 +145,16 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
 const W = (p, n) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${p}/${n}/1280px-${n}`;
 
 const ARTISTS = {
-  turner: { name: "J. M. W. Turner", life: "1775–1851",
+  turner: { move: 'Romanticism', hist: 'Turner trained as a topographical watercolourist and became the most daring landscape painter of his age. Romantic artists valued emotion, the sublime power of nature and imagination over calm classical order. Late in life his work dissolved into light and atmosphere, decades before the Impressionists.', name: "J. M. W. Turner", life: "1775–1851",
     paints: ["Titanium white", "Cadmium yellow (for his chrome yellow)", "Yellow ochre", "Cadmium red (for vermilion)", "Alizarin crimson", "Burnt sienna", "Burnt umber", "Ultramarine blue"],
     pig: ["white", "cadY", "ochre", "cadR", "aliz", "bSienna", "bUmber", "ultra"] },
-  monet: { name: "Claude Monet", life: "1840–1926",
+  monet: { move: 'Impressionism', hist: 'Monet led the Impressionists, who painted outdoors to catch passing light, using broken strokes of bright colour and leaving out black. They rejected the dark, smooth finish taught by the academies. In his later years he painted series of the same subject at different times of day.', name: "Claude Monet", life: "1840–1926",
     paints: ["Titanium white", "Cadmium yellow light", "Cadmium red", "Alizarin crimson", "Viridian", "Ultramarine blue", "Cobalt blue"],
     pig: ["white", "cadYL", "cadR", "aliz", "viridian", "ultra", "cobalt"], note: "Monet left out black and earth colours. Darks come from mixing complements, such as ultramarine with alizarin and viridian." },
-  vangogh: { name: "Vincent van Gogh", life: "1853–1890",
+  vangogh: { move: 'Post-Impressionism', hist: 'Van Gogh painted for only about ten years, producing around 860 oil paintings. He learned from the Impressionists and Japanese prints, then used bold colour, outlines and rhythmic strokes to express emotion. His work shaped Expressionism and much of modern art.', name: "Vincent van Gogh", life: "1853–1890",
     paints: ["Titanium white", "Cadmium yellow light", "Cadmium yellow", "Cadmium orange", "Alizarin crimson", "Viridian", "Ultramarine blue", "Cerulean blue", "Burnt umber"],
     pig: ["white", "cadYL", "cadY", "cadO", "aliz", "viridian", "ultra", "cerulean", "bUmber"] },
-  constable: { name: "John Constable", life: "1776–1837",
+  constable: { move: 'Romantic naturalism', hist: 'Constable painted the real countryside of Suffolk and made hundreds of oil sketches outdoors, especially of clouds. He wanted landscapes to be truthful rather than idealised. French painters, including the Barbizon school and later the Impressionists, learned from his fresh colour and broken touch.', name: "John Constable", life: "1776–1837",
     paints: ["Titanium white", "Yellow ochre", "Raw sienna", "Light red", "Cadmium red (for vermilion)", "Burnt umber", "Ultramarine blue", "Viridian"],
     pig: ["white", "ochre", "rSienna", "lightRed", "cadR", "bUmber", "ultra", "viridian"] }
 };
@@ -167,6 +173,7 @@ const PAINTINGS = [
    img: W("3/30", "The_Fighting_Temeraire%2C_JMW_Turner%2C_National_Gallery.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg",
    L: {
+    h: "Painted in 1839, when steam was replacing sail, the picture was read at once as a farewell to Nelson's navy. Turner was in his sixties and moving towards pure light and colour. He kept this painting all his life and called it his 'darling'. Romantic painters used real events to stir big emotions about time, loss and nature's power.",
     o: "An old warship from the Battle of Trafalgar is towed up the Thames to be broken up. Turner sets the pale, ghostly ship against a blazing sunset, led by a small dark steam tug. The old age of sail meets the new age of steam in one picture.",
     c: "The canvas splits into two halves: cool ship and sky on the left, fiery sunset on the right. The boats sit low and left of centre on a wide, empty river. Tall masts give verticals against the long horizontals of water and horizon. Turn on the weight map and see how the tug and the sun pull the eye.",
     v: "In three values it reads simply: light sky and water, a middle-value ship, and a dark tug with its reflection. The ship is barely darker than the sky, which is why it looks like a ghost. The tug is the darkest note, so the eye lands there first.",
@@ -196,6 +203,7 @@ const PAINTINGS = [
    img: W("9/96", "Turner_-_Rain%2C_Steam_and_Speed_-_National_Gallery_file.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Turner_-_Rain,_Steam_and_Speed_-_National_Gallery_file.jpg",
    L: {
+    h: 'The Great Western Railway was only a few years old, and trains were the fastest things people had seen. Turner, nearly 70, painted modern technology with the same awe he gave storms and seas. Its blurred, dissolved forms later made it a favourite of the Impressionists and of 20th-century abstract painters.',
     o: "A steam train rushes towards us across Maidenhead Railway Bridge in a rainstorm. Turner dissolves almost everything into light and weather, except the dark engine: a new symbol of speed.",
     c: "One strong diagonal does the work. The bridge runs from the middle distance into the lower right corner, pulling the eye through space towards you. The old road bridge on the left is low and soft, a slow counterpoint to the fast railway.",
     v: "Almost the whole picture lives in light and middle values. The engine's dark front is the only small, true dark, so it becomes the focal point. In three values you see a large light field cut by one dark wedge.",
@@ -224,6 +232,7 @@ const PAINTINGS = [
    img: W("5/59", "Monet_-_Impression%2C_Sunrise.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg",
    L: {
+    h: "Shown at the first independent exhibition in Paris in 1874, outside the official Salon. A critic mocked its title and called the group 'Impressionists', and the name stuck. Monet wanted to capture a fleeting effect of light and air in one quick sitting, not a finished, polished scene. Portable paint tubes and new pigments made painting outdoors possible.",
     o: "The harbour of Le Havre at dawn, painted quickly from a window. Its title gave Impressionism its name. A small orange sun floats in blue-grey haze above dark rowing boats.",
     c: "Simple layers: hazy sky, distant cranes and masts, then water. Small boats step from the lower left towards the middle, leading to the sun and its reflection. Most of the canvas is open, quiet space.",
     v: "The famous lesson: switch to grayscale and the sun almost disappears. Its value is nearly the same as the sky around it. Monet made it glow with colour, not with lightness. The boats are the only true darks.",
@@ -251,6 +260,7 @@ const PAINTINGS = [
    img: W("5/53", "Bridge_over_a_Pond_of_Water_Lilies_MET_DT1854.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Bridge_over_a_Pond_of_Water_Lilies_MET_DT1854.jpg",
    L: {
+    h: 'From 1883 Monet lived at Giverny, where he built a water garden with a Japanese-style bridge, inspired by the Japanese prints he collected. He painted it again and again in series, studying how the same view changed with light and season. This late work leads directly to his huge Water Lilies paintings.',
     o: "The Japanese footbridge in Monet's own garden at Giverny, surrounded by willows and lily pads. He painted this view many times in a series.",
     c: "The arch of the bridge runs across the upper part of the picture like a frame, and no sky is shown. The pond fills the lower part, with bands of lily pads that get smaller towards the bridge to create depth.",
     v: "Mostly middle values: greens of similar lightness. Sunlit lily pads and the bridge rail are the lightest notes, and the water under the bridge is the darkest.",
@@ -279,6 +289,7 @@ const PAINTINGS = [
    img: W("e/ea", "Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
    L: {
+    h: 'Van Gogh painted it in 1889 while staying at the asylum in Saint-Rémy, partly from his window and partly from memory. A Post-Impressionist, he used colour and brushwork to express feeling rather than to copy nature. He thought it a failure at the time; today it is one of the most famous paintings in the world.',
     o: "The view from Van Gogh's window at the asylum in Saint-Rémy, with an imagined village. A swirling sky, a crescent moon, bright stars and a flame-like cypress.",
     c: "The tall dark cypress on the left ties ground and sky together and balances the moon in the upper right. A great swirl curls across the middle of the sky. The low village and hills form a calm band along the bottom.",
     v: "Mostly middle-dark blues, so the light yellow stars and moon jump out. The cypress is the darkest value, placed against lighter sky for the strongest contrast.",
@@ -307,6 +318,7 @@ const PAINTINGS = [
    img: W("0/0b", "Wheat_Field_with_Cypresses_MET_DT1567.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Wheat_Field_with_Cypresses_MET_DT1567.jpg",
    L: {
+    h: "Painted in summer 1889 at Saint-Rémy, where cypresses fascinated him; he called them 'beautiful as an Egyptian obelisk'. Van Gogh made three versions, and this one was painted on the spot. Post-Impressionists such as Van Gogh, Gauguin and Cézanne pushed beyond Impressionism towards stronger structure and personal expression.",
     o: "A summer wheat field near Saint-Rémy, with a dark cypress, olive trees, blue hills and rolling white clouds. Van Gogh counted it among his best summer paintings.",
     c: "Horizontal bands of wheat, trees and hills, and sky. The cypress breaks the bands as a strong vertical on the right, balanced by cloud masses on the left. Curving strokes keep everything moving.",
     v: "The cypress is the dark anchor and the clouds are the lightest shapes. The wheat and sky sit in middle-light values.",
@@ -335,6 +347,7 @@ const PAINTINGS = [
    img: W("5/5e", "John_Constable_-_The_Hay_Wain_%281821%29.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay_Wain_(1821).jpg",
    L: {
+    h: 'Exhibited in London in 1821, it won little praise at home but a gold medal at the Paris Salon of 1824, where French painters such as Delacroix admired its fresh greens and broken colour. Constable painted the countryside where he grew up and believed landscape should be studied as closely as science studies nature, especially skies.',
     o: "A farm cart crosses the River Stour at Flatford in Suffolk, beside Willy Lott's cottage. Constable painted his home landscape with close attention to weather and light.",
     c: "The cottage and trees anchor the left; the wain stands in the water left of centre; the view opens to a sunlit meadow on the right. The sky takes up nearly half the canvas.",
     v: "Dark trees frame a lighter middle distance and a bright sky. The sunlit field on the right is a light note that leads the eye into depth.",
@@ -364,6 +377,7 @@ const PAINTINGS = [
    img: W("0/0e", "Salisbury_Cathedral_from_the_Bishop%27s_Grounds_MET_DP164837.jpg"),
    page: "https://commons.wikimedia.org/wiki/File:Salisbury_Cathedral_from_the_Bishop%27s_Grounds_MET_DP164837.jpg",
    L: {
+    h: "Commissioned by Constable's friend John Fisher's uncle, the Bishop of Salisbury. The bishop complained about the dark cloud in the first version, so later versions have a clearer sky. Constable painted the real English landscape in a period that prized idealised, classical scenery, and helped make everyday nature a serious subject.",
     o: "Salisbury Cathedral seen through an arch of trees in the bishop's garden. This is Constable's own later version of a picture the bishop commissioned; the bishop and his wife appear at the left.",
     c: "Trees arch around the cathedral like a natural frame. The spire rises right of centre, and cattle in the stream lead the eye in from the lower left. The opening in the frame focuses attention on the sunlit building.",
     v: "Dark framing trees against a light cathedral and bright sky. The strongest contrast is where the stone meets the trees.",
@@ -390,8 +404,8 @@ const PAINTINGS = [
 ];
 
 const LENSES = [
-  ["s", "Start here"], ["o", "Overview"], ["c", "Composition"], ["v", "Value"], ["k", "Colour"], ["l", "Light & shadow"],
-  ["e", "Edges"], ["b", "Brushwork"], ["m", "Mood"], ["t", "Technique"], ["p", "Paint it"]
+  ["s", "Start here"], ["o", "Overview"], ["c", "Composition"], ["f", "Focal & eye path"], ["v", "Value"], ["n", "Notan"], ["k", "Palette"], ["w", "Temperature"], ["l", "Light & shadow"],
+  ["e", "Edges"], ["b", "Brushwork"], ["d", "Depth"], ["m", "Mood"], ["t", "Technique"], ["h", "History"], ["p", "Paint it"]
 ];
 </script>
 <script>
@@ -401,7 +415,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const base=$('base'),top=$('top'),ov=$('ov'),stage=$('stage');
 const bx=base.getContext('2d'),tx=top.getContext('2d'),ox=ov.getContext('2d');
 const src=document.createElement('canvas'),sx=src.getContext('2d',{willReadFrequently:true});
-const S={artist:'turner',pid:'temeraire',lens:'s',step:0,only:-1,cq:-1,found:[],pool:[],vmode:'bands',n:3,thresh:50,split:50,grid:'thirds',heat:true,kmode:'colour',swatch:-1,emode:'over',ethr:30,tex:false,pick:null,A:null,up:null,claude:null,busy:false};
+const S={artist:'turner',pid:'temeraire',lens:'s',step:0,only:-1,tmode:'map',eh:true,es:true,el:true,bmode:'strokes',nb:4,ntones:2,gap:24,ovDraw:null,cq:-1,found:[],pool:[],vmode:'bands',n:3,thresh:50,split:50,grid:'thirds',heat:true,kmode:'colour',swatch:-1,emode:'over',ethr:30,tex:false,pick:null,A:null,up:null,claude:null,busy:false};
 const imgCache={};let CAP={sample:null,assets:null,db:null};
 try{const s=JSON.parse(localStorage.getItem('pt')||'{}');if(s.pid&&PAINTINGS.find(p=>p.id===s.pid)){S.pid=s.pid;S.artist=PAINTINGS.find(p=>p.id===s.pid).a}if(s.lens)S.lens=s.lens}catch(e){}
 const save=()=>{try{localStorage.setItem('pt',JSON.stringify({pid:S.pid==='upload'?'temeraire':S.pid,lens:S.lens}))}catch(e){}};
@@ -433,15 +447,15 @@ function analyse(){
   const lc=blur(L,w,h,w/40),con=new Float32Array(N);for(let p=0;p<N;p++)con[p]=Math.abs(L[p]-lc[p])+sat[p]*8;
   const heat=blur(blur(con,w,h,w/22),w,h,w/22);let hm=0;for(const v of heat)hm=Math.max(hm,v);for(let p=0;p<N;p++)heat[p]/=hm||1;
   const peaks=[],hh=Float32Array.from(heat),R=w/6;
-  for(let k=0;k<3;k++){let bi=0,bv=-1;for(let y=Math.floor(h*.06);y<h*.94;y++)for(let x=Math.floor(w*.06);x<w*.94;x++){const v=hh[y*w+x];if(v>bv){bv=v;bi=y*w+x}}
+  for(let k=0;k<5;k++){let bi=0,bv=-1;for(let y=Math.floor(h*.06);y<h*.94;y++)for(let x=Math.floor(w*.06);x<w*.94;x++){const v=hh[y*w+x];if(v>bv){bv=v;bi=y*w+x}}
     if(bv<.25&&k)break;const px=bi%w,py=(bi/w)|0;peaks.push([px/w,py/h]);
     for(let y=Math.max(0,py-R);y<Math.min(h,py+R);y++)for(let x=Math.max(0,px-R);x<Math.min(w,px+R);x++)if((x-px)**2+(y-py)**2<R*R)hh[(y|0)*w+(x|0)]=0}
-  const Lb=blur(L,w,h,1),mag=new Float32Array(N);
+  const Lb=blur(L,w,h,1),mag=new Float32Array(N),GX=new Float32Array(N),GY=new Float32Array(N);
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,
-    gx=Lb[i-w+1]+2*Lb[i+1]+Lb[i+w+1]-Lb[i-w-1]-2*Lb[i-1]-Lb[i+w-1],gy=Lb[i+w-1]+2*Lb[i+w]+Lb[i+w+1]-Lb[i-w-1]-2*Lb[i-w]-Lb[i-w+1];mag[i]=Math.hypot(gx,gy)}
+    gx=Lb[i-w+1]+2*Lb[i+1]+Lb[i+w+1]-Lb[i-w-1]-2*Lb[i-1]-Lb[i+w-1],gy=Lb[i+w-1]+2*Lb[i+w]+Lb[i+w+1]-Lb[i-w-1]-2*Lb[i-w]-Lb[i-w+1];mag[i]=Math.hypot(gx,gy);GX[i]=gx;GY[i]=gy}
   const tex=blur(Float32Array.from(L,(v,i)=>Math.abs(v-Lb[i])*4),w,h,2);
   // palette by k-means on a sample
-  const K=6,samp=[];for(let i=0;i<5000;i++){const p=Math.floor(Math.random()*N)*4;samp.push([d[p],d[p+1],d[p+2]])}
+  const K=8,samp=[];for(let i=0;i<5000;i++){const p=Math.floor(Math.random()*N)*4;samp.push([d[p],d[p+1],d[p+2]])}
   let C=samp.slice(0,K).map((_,k)=>samp[Math.floor(k*samp.length/K)].slice());
   for(let it=0;it<12;it++){const acc=C.map(()=>[0,0,0,0]);for(const s of samp){let bi=0,bd=1e9;C.forEach((c,k)=>{const dd=(c[0]-s[0])**2+(c[1]-s[1])**2+(c[2]-s[2])**2;if(dd<bd){bd=dd;bi=k}});const a=acc[bi];a[0]+=s[0];a[1]+=s[1];a[2]+=s[2];a[3]++}
     C=C.map((c,k)=>acc[k][3]?acc[k].slice(0,3).map(v=>v/acc[k][3]):c)}
@@ -452,7 +466,29 @@ function analyse(){
   let lx=0,ly=0,lw=0,dx=0,dy=0,dw=0;for(let p=0;p<N;p+=3){if(L[p]>=p97){lx+=(p%w)*L[p];ly+=((p/w)|0)*L[p];lw+=L[p]}if(L[p]<=p5){dx+=p%w;dy+=(p/w)|0;dw++}}
   let mean=0,ws=0,cs=0,ms=0;for(let p=0;p<N;p++){mean+=L[p];if(warm[p]>.05)ws++;else if(warm[p]<-.05)cs++;ms+=sat[p]}
   const mp=pct(mag,.9);let hard=0;for(let p=0;p<N;p+=2)if(mag[p]>60)hard++;
-  S.A={w,h,d,L,sat,warm,heat,peaks,mag,tex,lbl,pal,p95,p10,light:[lx/lw/w,ly/lw/h],dark:dw?[dx/dw/w,dy/dw/h]:null,
+  const Lc=blur(L,w,h,Math.max(3,w/240)),cmag=new Float32Array(N);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;cmag[i]=Math.abs(Lc[i-w+1]+2*Lc[i+1]+Lc[i+w+1]-Lc[i-w-1]-2*Lc[i-1]-Lc[i+w-1])+Math.abs(Lc[i+w-1]+2*Lc[i+w]+Lc[i+w+1]-Lc[i-w-1]-2*Lc[i-w]-Lc[i-w+1])}
+  const lostOK=new Uint8Array(K*K);for(let a=0;a<K;a++)for(let b=0;b<K;b++){const A1=lab_[a],B1=lab_[b];lostOK[a*K+b]=Math.abs(A1[0]-B1[0])<7&&Math.hypot(A1[1]-B1[1],A1[2]-B1[2])>12?1:0}
+  const T=new Float32Array(N);for(let p=0,i=0;p<N;p++,i+=4){const q=lab(d[i],d[i+1],d[i+2]);T[p]=q[2]+.5*q[1]}
+  const p30=pct(L,.3),p70=pct(L,.7);let tl=0,nl=0,ts=0,ns=0,tw=0,tc=0;for(let p=0;p<N;p+=2){if(L[p]>=p70){tl+=T[p];nl++}else if(L[p]<=p30){ts+=T[p];ns++}if(T[p]>8)tw++;else if(T[p]<-8)tc++}
+  // --- brushwork: stroke direction field (structure tensor) + close-up crops
+  const fcs=Math.max(12,Math.round(w/45)),field=[];let fe=0;
+  for(let cy=0;cy+fcs<=h;cy+=fcs)for(let cx=0;cx+fcs<=w;cx+=fcs){let xx=0,yy=0,xy=0;for(let y=cy;y<cy+fcs;y+=2)for(let x=cx;x<cx+fcs;x+=2){const i=y*w+x,a=GX[i],b=GY[i];xx+=a*a;yy+=b*b;xy+=a*b}
+    const E=xx+yy,coh=E?Math.sqrt((xx-yy)**2+4*xy*xy)/E:0,th=.5*Math.atan2(2*xy,xx-yy)+Math.PI/2;field.push([cx+fcs/2,cy+fcs/2,th,coh,E]);fe=Math.max(fe,E)}
+  const bs=Math.round(Math.min(w,h)/4.5),blocks=[];for(let y=0;y+bs<=h;y+=Math.round(bs/2))for(let x=0;x+bs<=w;x+=Math.round(bs/2)){let e=0;for(let yy=y;yy<y+bs;yy+=3)for(let xx=x;xx<x+bs;xx+=3)e+=tex[yy*w+xx];blocks.push([x,y,e])}
+  blocks.sort((a,b)=>b[2]-a[2]);const crops=[];for(const b of blocks){if(crops.every(c=>Math.abs(c[0]-b[0])>=bs||Math.abs(c[1]-b[1])>=bs))crops.push(b);if(crops.length===3)break}
+  // --- depth: horizon, vanishing point, atmospheric bands
+  const rowE=new Float32Array(h);for(let y=1;y<h-1;y++){let e=0;for(let x=1;x<w-1;x+=2){const i=y*w+x;if(mag[i]>20)e+=Math.abs(GY[i])-Math.abs(GX[i])*.5}rowE[y]=Math.max(0,e)}
+  const rs=blur(rowE,1,h,3);let hy=-1,hv=0;for(let y=Math.floor(h*.12);y<h*.88;y++)if(rs[y]>hv){hv=rs[y];hy=y}
+  const sorted=Array.from(rs).sort((a,b)=>a-b),med=sorted[Math.floor(h/2)]||1,hz=hv>3*med&&hv>0?hy/h:null;
+  const pts=[];for(let k=0;k<20000&&pts.length<2500;k++){const i=Math.floor(Math.random()*N);if(mag[i]<45)continue;const th=Math.atan2(GY[i],GX[i])+Math.PI/2,sn=Math.abs(Math.sin(th));if(sn<.17||sn>.98)continue;pts.push([i%w,(i/w)|0,Math.cos(th),Math.sin(th)])}
+  let vp=null,vin=[];if(pts.length>80){let best=0;for(let it=0;it<1500;it++){const a=pts[(Math.random()*pts.length)|0],b=pts[(Math.random()*pts.length)|0];const den=a[2]*b[3]-a[3]*b[2];if(Math.abs(den)<.17)continue;
+      const t=((b[0]-a[0])*b[3]-(b[1]-a[1])*b[2])/den,X=a[0]+a[2]*t,Y=a[1]+a[3]*t;if(X<-.5*w||X>1.5*w||Y<-.5*h||Y>1.5*h)continue;
+      let c=0;for(const q of pts){const dx=X-q[0],dy=Y-q[1],dl=Math.hypot(dx,dy)||1;if(Math.abs(dx*q[3]-dy*q[2])/dl<.035)c++}if(c>best){best=c;vp=[X/w,Y/h]}}
+    if(best<Math.max(70,pts.length*.12))vp=null;else{const X=vp[0]*w,Y=vp[1]*h;vin=pts.filter(q=>{const dx=X-q[0],dy=Y-q[1],dl=Math.hypot(dx,dy)||1;return Math.abs(dx*q[3]-dy*q[2])/dl<.035}).slice(0,40)}}
+  const bands=[];for(let b=0;b<6;b++){const y0=Math.floor(b*h/6),y1=Math.floor((b+1)*h/6),vals=[];let sa=0,tt=0,r=0,g=0,bl=0,n=0;for(let y=y0;y<y1;y+=2)for(let x=0;x<w;x+=2){const p=y*w+x;vals.push(L[p]);sa+=sat[p];r+=d[p*4];g+=d[p*4+1];bl+=d[p*4+2];n++}
+    vals.sort((a,b)=>a-b);let ds_=0;for(let y=y0;y<y1;y+=2)for(let x=0;x<w;x+=2)ds_+=Math.abs(L[y*w+x]-lc[y*w+x]);bands.push({c:vals[Math.floor(vals.length*.9)]-vals[Math.floor(vals.length*.1)],det:ds_/n,s:sa/n,rgb:[r/n,g/n,bl/n]})}
+  S.A={w,h,d,L,sat,warm,heat,peaks,mag,tex,lbl,pal,p95,p10,cmag,field,fe,crops,bs,cs:fcs,hz,vp,vin,bands,lostOK,K,T,tLight:tl/(nl||1),tShadow:ts/(ns||1),tw:tw/(N/2),tc:tc/(N/2),light:[lx/lw/w,ly/lw/h],dark:dw?[dx/dw/w,dy/dw/h]:null,
     stats:{mean:mean/N,range:p95-p5,warm:ws/N,cool:cs/N,sat:ms/N,hard:hard/(N/2),mp}};
 }
 
@@ -510,14 +546,19 @@ function renderWho(){
   w.innerHTML=`<div class="who"><button class="pri" id="ask">${S.busy?'Claude is looking…':up?'Identify the artist and write my lesson':'Ask Claude to write the full lesson'}</button><p class="note">Sends a smaller copy of the image to Claude. Takes about a minute.</p></div>`;
   $('ask').disabled=S.busy;$('ask').addEventListener('click',askClaude);
 }
-const lessonText=k=>{const p=cur();if(!p)return'';if(k==='p')return'';if(p.L)return p.L[k];if(p.claude&&p.claude.lessons)return p.claude.lessons[k]||'';return auto(k)};
+const lessonText=k=>{const p=cur();if(!p)return'';if(k==='p')return'';if(p.L&&p.L[k])return p.L[k];if(p.claude&&p.claude.lessons)return p.claude.lessons[k]||auto(k);return auto(k)};
 function auto(k){const A=S.A;if(!A)return'';const s=A.stats,key=s.mean>62?'high-key (mostly light)':s.mean<40?'low-key (mostly dark)':'mid-key';
   return{o:`Measured from the image: a ${key} picture with ${Math.round(s.warm*100)}% warm and ${Math.round(s.cool*100)}% cool areas. Use the lenses to study each aspect.`,
    c:'The weight map shows where contrast and colour pull the eye. The numbered circles mark the strongest focal areas; check how they sit against the thirds grid.',
    v:`Values range across ${Math.round(s.range)} of 100 lightness steps. Look at the 3-step view first: if the big shapes read clearly there, the design is strong.`,
-   k:'The palette below groups the picture into six main colours. Tap a swatch to see where each one lives.',
+   f:'Artists steer your eye with contrast, colour intensity, edges and lines. The numbered circles show where the eye is pulled, strongest first, and the arrows trace a likely path between them. A good eye path circulates through the picture and keeps you inside the frame instead of leading you out at an edge.',
+   n:'Notan is a Japanese idea of light-dark harmony. Reducing a painting to pure black and white shows its underlying design. Strong paintings read clearly in notan, with an unequal balance of black and white and interesting, interlocking shapes. Use Simplify to merge small marks, the way squinting does.',
+   d:`Painters create depth in four main ways: overlap, size, linear perspective (parallel lines converging on a vanishing point on the horizon) and atmospheric perspective (distant things lose contrast, detail and colour, and turn bluer). ${A.hz!==null?'The likely horizon is marked in yellow.':''} ${A.vp?'Converging lines point to an estimated vanishing point.':'There are no strong converging lines, so depth comes mainly from atmosphere, overlap and size.'}`,
+   h:'Historical context helps explain why a painting looks the way it does. For a full account of the movement and period, ask Claude to write the lesson.',
+   k:'The painting is broken down into its eight main colours. For each one you get its share of the picture, its value step, whether it leans warm or cool, the likely pigments and a starting mix. Tap a colour to see where it is used.',
+   w:`Warm colours (reds, oranges, yellows) tend to come forward and cool colours (blues, greens, violets) tend to sit back. A classic rule: when the light is warm, the shadows turn cool, and the other way round. Here the lights measure ${A.tLight>A.tShadow+4?'warmer':A.tLight<A.tShadow-4?'cooler':'about the same temperature as'}${Math.abs(A.tLight-A.tShadow)>4?' than':''} the shadows.`,
    l:'Yellow marks the brightest 5% of the picture and blue the darkest 10%. The sun symbol marks the centre of the brightest light.',
-   e:`About ${Math.round(s.hard*100)}% of the surface has hard edges. Hard edges pull attention; soft edges let areas recede.`,
+   e:'Edges come in three kinds. Hard edges are crisp and pull the eye. Soft edges blend gradually and let forms turn or recede. Lost edges vanish because the two shapes share the same value, even if their colours differ. Artists place hard edges at the focal point and soften or lose the rest.',
    b:'The texture map shows where the surface is busy with small marks. Use the loupe to look closely.',
    m:`Mood numbers: ${key}, ${s.sat>.35?'strongly':'gently'} saturated, ${s.warm>s.cool?'warm':'cool'}-leaning.`,
    t:'Technique notes need the artist; ask Claude above for a full lesson.'}[k]||''}
@@ -539,7 +580,7 @@ function renderCore(){
   $('teach').textContent=lessonText(S.lens);
   const show=(id,v)=>$(id).style.display=v?'block':'none';
   show('handle',false);show('tagL',false);show('tagR',false);top.style.display='none';
-  ox.clearRect(0,0,ov.width,ov.height);
+  ox.clearRect(0,0,ov.width,ov.height);S.ovDraw=null;
   if(!A){$('ctl').innerHTML='';$('facts').innerHTML='';return}
   const {w,h,d}=A,img=bx.createImageData(w,h),o=img.data;const L=A.L;
   const grayFill=(dim=1)=>{for(let p=0,i=0;p<L.length;p++,i+=4){const v=grayOf(L[p])*dim;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}};
@@ -565,27 +606,71 @@ function renderCore(){
      if(S.grid==='golden')for(const t of[.382,.618]){ln(t,0,t,1);ln(0,t,1,t)}
      if(S.grid==='diag'){ln(0,0,1,1);ln(1,0,0,1);ln(0,0,.5,1);ln(1,0,.5,1)}
      ox.restore();
-     A.peaks.forEach(([x,y],i)=>{const r=w/30;ox.lineWidth=w/300;ox.strokeStyle='#fff';ox.fillStyle='rgba(194,65,42,.9)';ox.beginPath();ox.arc(x*w,y*h,r,0,7);ox.fill();ox.stroke();ox.fillStyle='#fff';ox.font=`600 ${r}px Work Sans,sans-serif`;ox.textAlign='center';ox.textBaseline='middle';ox.fillText(i+1,x*w,y*h+1)});
+     A.peaks.slice(0,3).forEach(([x,y],i)=>{const r=w/30;ox.lineWidth=w/300;ox.strokeStyle='#fff';ox.fillStyle='rgba(194,65,42,.9)';ox.beginPath();ox.arc(x*w,y*h,r,0,7);ox.fill();ox.stroke();ox.fillStyle='#fff';ox.font=`600 ${r}px Work Sans,sans-serif`;ox.textAlign='center';ox.textBaseline='middle';ox.fillText(i+1,x*w,y*h+1)});
      ctl=`<div class="row">${[['thirds','Thirds'],['golden','Golden section'],['diag','Diagonals'],['none','No grid']].map(([g,t])=>`<button data-g="${g}" aria-pressed="${S.grid===g}">${t}</button>`).join('')}</div><div class="row"><button data-heat aria-pressed="${S.heat}">Weight map</button></div>`;
      facts=`<p class="note">Orange glow = visual weight (contrast and colour that pull the eye). Numbered circles = the three strongest focal areas, measured from the image.</p>`;break}
-   case'k':{if(S.kmode==='temp'){for(let p=0,i=0;p<L.length;p++,i+=4){const g=grayOf(L[p])*.8,t=A.warm[p];o[i]=g+(t>0?t*300:0);o[i+1]=g+(t>0?t*90:-t*60);o[i+2]=g+(t<0?-t*320:0);o[i+3]=255}}
-     else if(S.kmode==='sat'){for(let p=0,i=0;p<L.length;p++,i+=4){const v=A.sat[p]*255;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}}
-     else if(S.swatch>=0){for(let p=0,i=0;p<L.length;p++,i+=4){if(A.lbl[p]===S.swatch){o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2]}else{const g=grayOf(L[p])*.35;o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}}
-     else colourFill();bx.putImageData(img,0,0);
-     ctl=`<div class="row">${[['colour','Colour'],['temp','Warm / cool'],['sat','Intensity']].map(([m,t])=>`<button data-km="${m}" aria-pressed="${S.kmode===m}">${t}</button>`).join('')}</div>`;
-     facts='<h3>Main colours</h3><div class="sws">'+A.pal.map(c=>{const pc=Math.round(c.pct*100);return`<button class="sw" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span class="bar"><i style="width:${pc}%"></i></span><b>${pc}%</b></button>`}).join('')+
-       `</div><p class="note">Tap a colour to see where it is used. Warm areas: ${Math.round(A.stats.warm*100)}%, cool: ${Math.round(A.stats.cool*100)}%.</p>`;break}
    case'l':{grayFill(.55);for(let p=0,i=0;p<L.length;p++,i+=4){if(L[p]>=A.p95){o[i]=255;o[i+1]=215;o[i+2]=90}else if(L[p]<=A.p10){o[i]=40;o[i+1]=70;o[i+2]=170}}bx.putImageData(img,0,0);
      const[lx,ly]=A.light,r=w/28;ox.strokeStyle='#fff';ox.lineWidth=w/350;ox.fillStyle='rgba(255,215,90,.95)';ox.beginPath();ox.arc(lx*w,ly*h,r,0,7);ox.fill();ox.stroke();
      for(let a=0;a<12;a++){const c=Math.cos(a*Math.PI/6),s=Math.sin(a*Math.PI/6);ox.beginPath();ox.moveTo(lx*w+c*r*1.4,ly*h+s*r*1.4);ox.lineTo(lx*w+c*r*2,ly*h+s*r*2);ox.stroke()}
      if(A.dark){const[dx,dy]=A.dark;ox.setLineDash([w/80,w/120]);ox.beginPath();ox.moveTo(lx*w,ly*h);ox.lineTo(dx*w,dy*h);ox.stroke();ox.setLineDash([]);ox.fillStyle='rgba(40,70,170,.95)';ox.beginPath();ox.arc(dx*w,dy*h,r*.6,0,7);ox.fill();ox.stroke()}
      facts='<p class="note">Yellow = brightest 5% (highlights). Blue = darkest 10% (deepest shadows). The sun marks the centre of the brightest light; the dashed line runs to the centre of the deepest darks.</p>';break}
-   case'e':{const t=S.ethr*2.2;if(S.emode==='only'){for(let p=0,i=0;p<L.length;p++,i+=4){const v=A.mag[p]>t?Math.min(255,A.mag[p]*2):0;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}}
-     else{for(let p=0,i=0;p<L.length;p++,i+=4){if(A.mag[p]>t){o[i]=255;o[i+1]=90;o[i+2]=60}else{const g=grayOf(L[p])*.6;o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}}bx.putImageData(img,0,0);
-     ctl=`<div class="row"><button data-em="over" aria-pressed="${S.emode==='over'}">On the painting</button><button data-em="only" aria-pressed="${S.emode==='only'}">Edges only</button></div><label class="l" for="et">Show edges harder than <span>${S.ethr}</span></label><input type="range" id="et" min="5" max="80" value="${S.ethr}">`;
-     facts=`<p class="note">Raise the slider to keep only the hardest edges: those are where the artist wants your eye. About ${Math.round(A.stats.hard*100)}% of the surface has hard edges.</p>`;break}
-   case'b':{if(S.tex){for(let p=0,i=0;p<L.length;p++,i+=4){const v=Math.min(1,A.tex[p]/18);o[i]=40+215*v;o[i+1]=30+150*v*v;o[i+2]=50*(1-v);o[i+3]=255}}else colourFill();bx.putImageData(img,0,0);
-     ctl=`<div class="row"><button data-tex aria-pressed="${S.tex}">Texture map</button></div><p class="note">Move over the painting to look through the loupe (3× zoom).</p>`;break}
+   case'k':{if(S.swatch>=0){for(let p=0,i=0;p<L.length;p++,i+=4){if(A.lbl[p]===S.swatch){o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2]}else{const g=grayOf(L[p])*.35;o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}}else colourFill();bx.putImageData(img,0,0);
+     const info=palInfo();
+     ctl=`<div class="pstrip">${A.pal.map(c=>`<button data-sw="${c.k}" aria-pressed="${S.swatch===c.k}" title="${Math.round(c.pct*100)}%" style="flex:${Math.max(2,c.pct*100)};background:${rgbHex(c.rgb)}"></button>`).join('')}</div><p class="note">The bar shows each colour at its share of the picture. Tap a colour to see where it is used.</p>`;
+     facts='<h3>Palette</h3><div class="pal">'+A.pal.map((c,i)=>{const f=info[i];return`<button class="pc" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span><b>${Math.round(c.pct*100)}% · value ${f.step} · ${f.temp}</b><br>Likely pigments: ${esc(f.pig)}<br><span class="note">Mix: ${esc(f.mix)}</span></span></button>`}).join('')+'</div><p class="note">Pigments are a best guess from the colour on screen and this artist\'s palette; reproductions shift colour.</p>';break}
+   case'w':{const m=S.tmode;for(let p=0,i=0;p<L.length;p++,i+=4){const t=A.T[p],g=grayOf(L[p])*.8;let r=g,gg=g,b=g;
+       if(t>8&&m!=='cool'){const k=Math.min(1,(t-8)/35)*.9;r=g+(255-g)*k;gg=g+(150-g)*k;b=g*(1-k)+30*k}
+       else if(t<-8&&m!=='warm'){const k=Math.min(1,(-t-8)/30)*.9;r=g*(1-k)+40*k;gg=g*(1-k)+120*k;b=g+(255-g)*k}
+       else if(m!=='map'){r=gg=b=g*.45}o[i]=r;o[i+1]=gg;o[i+2]=b;o[i+3]=255}bx.putImageData(img,0,0);
+     ctl=`<div class="row">${[['map','Warm and cool'],['warm','Warm only'],['cool','Cool only']].map(([k,t])=>`<button data-tm="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}</div><p class="note">Orange = warm, blue = cool, grey = neutral. Stronger colour means a stronger lean.</p>`;
+     const nt=Math.max(0,1-A.tw-A.tc),fm=(n,v,c)=>`<div class="fact"><span>${n}</span><span class="bar"><i style="width:${Math.round(v*100)}%;background:${c}"></i></span><b>${Math.round(v*100)}%</b></div>`;
+     const lw=A.tLight>8?'warm':A.tLight<-8?'cool':'neutral',sw=A.tShadow>8?'warm':A.tShadow<-8?'cool':'neutral';
+     facts='<h3>Temperature balance</h3>'+fm('Warm',A.tw,'#e8822f')+fm('Cool',A.tc,'#3d7bd9')+fm('Neutral',nt,'#999')+
+       `<h3 style="margin-top:8px">Lights and shadows</h3><p class="note" style="font-size:15px;color:inherit">The lightest areas lean <b>${lw}</b> and the darkest areas lean <b>${sw}</b>. ${A.tLight-A.tShadow>6?'Warm light with cooler shadows: the classic daylight and sunset pattern.':A.tShadow-A.tLight>6?'Cool light with warmer shadows: typical of overcast or north light.':'Lights and shadows share a temperature, so the light reads more through value than colour.'}</p>`;break}
+   case'e':{const sc=S.ethr/30,K=A.K,ct=[0,0,0];const dim=S.emode==='only'?0:.55;
+     for(let p=0,i=0;p<L.length;p++,i+=4){const f=A.mag[p],c=A.cmag[p];let ty=0;
+       if(f>40*sc&&f>1.8*c)ty=1;else if(c>5*sc)ty=2;else if(f<14){const a=A.lbl[p],b=A.lbl[p+1],e=A.lbl[p+A.w];if((b!==undefined&&a!==b&&A.lostOK[a*K+b])||(e!==undefined&&a!==e&&A.lostOK[a*K+e]))ty=3}
+       if(ty)ct[ty-1]++;const g=grayOf(L[p])*dim;
+       if(ty===1&&S.eh){o[i]=235;o[i+1]=60;o[i+2]=40}else if(ty===2&&S.es){o[i]=g*.4+255*.6;o[i+1]=g*.4+200*.6;o[i+2]=g*.4+60*.6}else if(ty===3&&S.el){o[i]=40;o[i+1]=210;o[i+2]=235}else{o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}
+     bx.putImageData(img,0,0);
+     ctl=`<div class="row"><button data-et="h" aria-pressed="${S.eh}"><i class="key" style="background:#eb3c28"></i>Hard</button><button data-et="s" aria-pressed="${S.es}"><i class="key" style="background:#ffc83c"></i>Soft</button><button data-et="l" aria-pressed="${S.el}"><i class="key" style="background:#28d2eb"></i>Lost</button></div>
+      <div class="row"><button data-em="over" aria-pressed="${S.emode==='over'}">On the painting</button><button data-em="only" aria-pressed="${S.emode==='only'}">Edges only</button></div>
+      <label class="l" for="et">Sensitivity <span>${S.ethr<25?'more edges':S.ethr>40?'only the strongest':'balanced'}</span></label><input type="range" id="et" min="10" max="70" value="${S.ethr}">`;
+     const tot=ct[0]+ct[1]+ct[2]||1,fm=(n,v,c)=>`<div class="fact"><span>${n}</span><span class="bar"><i style="width:${Math.round(v*100)}%;background:${c}"></i></span><b>${Math.round(v*100)}%</b></div>`;
+     facts='<h3>Edge mix</h3>'+fm('Hard',ct[0]/tot,'#eb3c28')+fm('Soft',ct[1]/tot,'#ffc83c')+fm('Lost',ct[2]/tot,'#28d2eb')+
+      '<p class="note"><b>Hard</b>: a sudden change in value; it grabs attention. <b>Soft</b>: a gradual blend; forms turn or recede. <b>Lost</b>: two shapes of nearly the same value meet, so the edge disappears even though the colour changes. Check whether the hard edges gather around the focal point.</p>';break}
+   case'b':{if(S.bmode==='texture'){for(let p=0,i=0;p<L.length;p++,i+=4){const v=Math.min(1,A.tex[p]/18);o[i]=40+215*v;o[i+1]=30+150*v*v;o[i+2]=50*(1-v);o[i+3]=255}}else colourFill(S.bmode==='strokes'?.6:1);bx.putImageData(img,0,0);
+     S.ovDraw=()=>{ox.lineCap='round';if(S.bmode==='strokes')for(const[x,y,th,coh,E]of A.field){if(E<A.fe*.015||coh<.12)continue;const len=A.cs*.85*(.35+.65*coh),dx=Math.cos(th)*len/2,dy=Math.sin(th)*len/2;ox.strokeStyle=`rgba(255,255,255,${.35+.6*Math.min(1,coh*1.4)})`;ox.lineWidth=Math.max(1.5,A.w/420);ox.beginPath();ox.moveTo(x-dx,y-dy);ox.lineTo(x+dx,y+dy);ox.stroke()}
+       A.crops.forEach(([x,y],i)=>{ox.strokeStyle='#ff8a6b';ox.lineWidth=A.w/300;ox.strokeRect(x,y,A.bs,A.bs);ox.fillStyle='#c2412a';ox.fillRect(x,y,A.w/26,A.w/26);ox.fillStyle='#fff';ox.font=`600 ${A.w/36}px Work Sans,sans-serif`;ox.textAlign='center';ox.textBaseline='middle';ox.fillText(i+1,x+A.w/52,y+A.w/52)})};S.ovDraw();
+     ctl=`<div class="row">${[['strokes','Stroke direction'],['texture','Texture map'],['plain','Painting']].map(([k,t])=>`<button data-bm="${k}" aria-pressed="${S.bmode===k}">${t}</button>`).join('')}</div><p class="note">White marks follow the direction of the brushstrokes; longer, brighter marks mean more consistent direction. Move over the painting for a 3× loupe.</p>`;
+     facts='<h3>Close-ups</h3><p class="note">The three busiest areas of the surface, where the handling of paint is easiest to study.</p><div class="crops">'+A.crops.map((_,i)=>`<figure><canvas data-crop="${i}" width="220" height="220"></canvas><figcaption>${i+1}</figcaption></figure>`).join('')+'</div>';break}
+   case'f':{colourFill(.8);bx.putImageData(img,0,0);
+     const hi=ox.createImageData(w,h),q=hi.data;for(let p=0,i=0;p<L.length;p++,i+=4){const v=A.heat[p];q[i]=255;q[i+1]=140*(1-v);q[i+2]=40;q[i+3]=v>.4?(v-.4)*260:0}ox.putImageData(hi,0,0);
+     const P=A.peaks.map(([x,y])=>[x*w,y*h]),r=w/32;ox.strokeStyle='rgba(255,255,255,.95)';ox.fillStyle='rgba(255,255,255,.95)';ox.lineWidth=w/260;
+     for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(P.length<2)break;if(i===P.length-1&&P.length<3)break;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=-(b[1]-a[1])*.2,ny=(b[0]-a[0])*.2,cx=mx+nx,cy=my+ny;
+       const ang=Math.atan2(b[1]-cy,b[0]-cx),ex=b[0]-Math.cos(ang)*r*1.3,ey=b[1]-Math.sin(ang)*r*1.3;ox.setLineDash(i===P.length-1?[w/80,w/120]:[]);ox.beginPath();ox.moveTo(a[0]+Math.cos(Math.atan2(cy-a[1],cx-a[0]))*r*1.3,a[1]+Math.sin(Math.atan2(cy-a[1],cx-a[0]))*r*1.3);ox.quadraticCurveTo(cx,cy,ex,ey);ox.stroke();ox.setLineDash([]);
+       const hl=w/45;ox.beginPath();ox.moveTo(ex,ey);ox.lineTo(ex-Math.cos(ang-.45)*hl,ey-Math.sin(ang-.45)*hl);ox.lineTo(ex-Math.cos(ang+.45)*hl,ey-Math.sin(ang+.45)*hl);ox.closePath();ox.fill()}
+     P.forEach(([x,y],i)=>{ox.lineWidth=w/300;ox.strokeStyle='#fff';ox.fillStyle=i?'rgba(30,30,30,.85)':'rgba(194,65,42,.95)';ox.beginPath();ox.arc(x,y,r,0,7);ox.fill();ox.stroke();ox.fillStyle='#fff';ox.font=`600 ${r}px Work Sans,sans-serif`;ox.textAlign='center';ox.textBaseline='middle';ox.fillText(i+1,x,y+1)});
+     const wh=([x,y])=>`${y<.34?'upper':y>.66?'lower':'middle'} ${x<.34?'left':x>.66?'right':'centre'}`;
+     facts='<h3>Where the eye goes</h3><ol class="cl">'+A.peaks.map((pk,i)=>`<li>${i?'Then the':'First, the'} ${wh(pk)} area${i===0?' (strongest pull)':''}</li>`).join('')+'</ol><p class="note">Measured from contrast and colour intensity. The solid arrows trace the likely path from the strongest pull to weaker ones; the dashed arrow shows the eye looping back. A well-designed painting keeps the eye circulating inside the frame.</p>';break}
+   case'n':{const Lx=S.nb?blur(L,w,h,S.nb*w/500):L,t1=S.thresh,t2=Math.min(95,S.thresh+S.gap),three=S.ntones===3;let cb=0,cw=0;
+     for(let p=0,i=0;p<L.length;p++,i+=4){const v=Lx[p];let g;if(three)g=v<t1-S.gap/2?15:v<t1+S.gap/2?128:245;else g=v<t1?15:245;if(g===15)cb++;else if(g===245)cw++;o[i]=o[i+1]=o[i+2]=g;o[i+3]=255}
+     bx.putImageData(img,0,0);tx.drawImage(src,0,0);top.style.display='block';top.style.clipPath=`inset(0 0 0 ${S.split}%)`;$('handle').style.left=`calc(${S.split}% - 1px)`;show('handle',true);show('tagL',true);show('tagR',true);$('tagL').textContent=three?'3-tone notan':'Notan';
+     ctl=`<div class="row"><button data-nt="2" aria-pressed="${!three}">2 tones</button><button data-nt="3" aria-pressed="${three}">3 tones</button></div>
+      <label class="l" for="th">Light / dark split <span>${S.thresh}</span></label><input type="range" id="th" min="10" max="90" value="${S.thresh}">
+      <label class="l" for="nb">Simplify shapes <span>${S.nb?S.nb:'off'}</span></label><input type="range" id="nb" min="0" max="12" value="${S.nb}">
+      <p class="note">Drag across the painting to compare with colour.</p>`;
+     const tot=L.length;facts=`<h3>Black and white balance</h3><div class="fact"><span>Black</span><span class="bar"><i style="width:${Math.round(cb/tot*100)}%;background:#111"></i></span><b>${Math.round(cb/tot*100)}%</b></div><div class="fact"><span>White</span><span class="bar"><i style="width:${Math.round(cw/tot*100)}%;background:#bbb"></i></span><b>${Math.round(cw/tot*100)}%</b></div><p class="note">An unequal split (around 60/40 or 70/30) usually makes a stronger design than 50/50. Look for interlocking shapes: black reaching into white and white into black.</p>`;break}
+   case'd':{colourFill(.85);bx.putImageData(img,0,0);ox.lineWidth=w/350;
+     if(A.vp){const X=A.vp[0]*w,Y=A.vp[1]*h;ox.strokeStyle='rgba(120,220,255,.75)';for(const q of A.vin){ox.beginPath();ox.moveTo(q[0],q[1]);ox.lineTo(X,Y);ox.stroke()}
+       ox.fillStyle='#28d2eb';ox.strokeStyle='#fff';ox.beginPath();ox.arc(Math.max(8,Math.min(w-8,X)),Math.max(8,Math.min(h-8,Y)),w/70,0,7);ox.fill();ox.stroke()}
+     if(A.hz!==null){const y=A.hz*h;ox.strokeStyle='#ffd25a';ox.setLineDash([w/60,w/100]);ox.beginPath();ox.moveTo(0,y);ox.lineTo(w,y);ox.stroke();ox.setLineDash([]);ox.fillStyle='rgba(0,0,0,.65)';const fs=Math.max(12,w/48);ox.font=`600 ${fs}px Work Sans,sans-serif`;const tw=ox.measureText('Horizon / eye level').width;ox.fillRect(w*.02,y-fs*1.7,tw+fs,fs*1.4);ox.fillStyle='#ffd25a';ox.textAlign='left';ox.textBaseline='middle';ox.fillText('Horizon / eye level',w*.02+fs/2,y-fs)}
+     for(let b=0;b<6;b++){ox.fillStyle='rgba(255,255,255,.8)';ox.fillRect(w-w/90,b*h/6+2,w/90,h/6-4)}
+     const B=A.bands,mxc=Math.max(...B.map(x=>x.det))||1;
+     facts='<h3>Atmospheric depth, top to bottom</h3><p class="note">Each row is a horizontal slice of the picture. Distance usually shows as less detail and contrast, weaker colour and a cooler, bluer cast.</p><div class="bands">'+B.map((x,i)=>`<div class="band6"><span class="c" style="background:${rgbHex(x.rgb)}"></span><span>${['Top','','','','','Bottom'][i]||'·'}</span><span class="bar"><i style="width:${Math.round(x.det/mxc*100)}%"></i></span><b>${Math.round(x.s*100)}%</b></div>`).join('')+'</div><p class="note">Bar = amount of detail and local contrast. Percentage = colour intensity. Swatch = average colour.</p>';
+     ctl=`<p class="note">${A.hz!==null?'The yellow dashed line marks the likely horizon, which is also the viewer\'s eye level.':'No clear horizon line was found; the horizon may be hidden or outside the picture.'} ${A.vp?'Blue lines converge on an estimated vanishing point, showing linear perspective.':'No strong converging lines: depth here comes from overlap, size and atmosphere rather than linear perspective.'}</p>`;break}
+   case'h':{colourFill();bx.putImageData(img,0,0);const P=cur(),ar=P.a&&ARTISTS[P.a];
+     facts=ar?`<h3>${esc(ar.name)} (${esc(ar.life)})</h3><p class="note" style="font-size:15px;color:inherit"><b>${esc(ar.move)}.</b> ${esc(ar.hist)}</p>`:'';break}
    case'm':{colourFill();bx.putImageData(img,0,0);const s=A.stats;
      const f=(n,v,txt)=>`<div class="fact"><span>${n}</span><span class="bar"><i style="width:${Math.round(v*100)}%"></i></span><b>${txt}</b></div>`;
      facts='<h3>Measured mood</h3>'+f('Lightness',s.mean/100,s.mean>62?'High key':s.mean<40?'Low key':'Mid key')+f('Value contrast',s.range/100,s.range>70?'Strong':s.range>45?'Moderate':'Gentle')+f('Warmth',s.warm/(s.warm+s.cool||1),s.warm>s.cool?'Warm':'Cool')+f('Colour intensity',Math.min(1,s.sat*1.6),s.sat>.4?'Vivid':s.sat>.22?'Moderate':'Muted');break}
@@ -593,6 +678,7 @@ function renderCore(){
    default:{colourFill();bx.putImageData(img,0,0);const s=A.stats;facts=`<p class="note">Measured: ${s.mean>62?'high':s.mean<40?'low':'mid'}-key, value contrast ${Math.round(s.range)} / 100, ${Math.round(s.warm*100)}% warm areas. Work through the lenses in order, then try the Paint it guide.</p>`}
   }
   $('ctl').innerHTML=ctl;$('facts').innerHTML=facts;
+  if(S.lens==='b')$('facts').querySelectorAll('canvas[data-crop]').forEach(c=>{const[x,y]=A.crops[+c.dataset.crop];c.getContext('2d').drawImage(src,x,y,A.bs,A.bs,0,0,220,220)});
   if(S.lens==='p')bindGuide();
 }
 
@@ -624,7 +710,8 @@ function mixAdvice(rgb){const g=guideFor(),keys=(g.pig||Object.keys(PIGMENTS)).f
   const nm=k=>PIGMENTS[k][0],r=best.t,ratio=r===1?'':r===.75?'3 parts ':r===.67?'2 parts ':r===.5?'equal parts ':r===.33?'1 part ':'1 part ';
   let s=best.i===best.j||r===1?nm(best.i):`${ratio}${nm(best.i)} with ${r===.5?'':r>.5?'1 part ':r===.33?'2 parts ':'3 parts '}${nm(best.j)}`;
   const wt=best.w===0?'no white':best.w<.25?'a touch of white':best.w<.5?'some white':best.w<.8?'plenty of white':'mostly white, tinted with the colour';
-  return{text:`${s}, ${wt}.`,hex:rgbHex(best.m.map(toByte)),e:best.e}}
+  return{text:`${s}, ${wt}.`,hex:rgbHex(best.m.map(toByte)),e:best.e,pigs:(best.i===best.j||r===1?[nm(best.i)]:[nm(best.i),nm(best.j)]).concat(best.w>0?['Titanium white']:[])}}
+function palInfo(){const A=S.A,key=(cur()||{}).id;if(A._pi&&A._pk===key)return A._pi;A._pk=key;A._pi=A.pal.map(c=>{const m=mixAdvice(c.rgb.map(Math.round)),t=c.lab[2]+.5*c.lab[1];return{step:Math.min(9,Math.floor(c.lab[0]/100*9)+1),temp:t>8?'warm':t<-8?'cool':'neutral',pig:m.pigs.join(', '),mix:m.text}});return A._pi}
 function showPick(pk){const{rgb,L}=pk,a=mixAdvice(rgb),step=Math.min(9,Math.floor(L/100*9)+1);
   const c=$('pkc'),t=$('pkt');if(!c)return;c.style.background=rgbHex(rgb);
   t.innerHTML=`<b>Value ${step} of 9.</b> Try: ${esc(a.text)} <span class="note">${a.e>14?'This palette can only get close; adjust by eye.':'A starting point; adjust by eye, since real paints mix differently on screen.'}</span>`}
@@ -674,49 +761,242 @@ const STEPS=[
    <p>Fix the biggest difference first, then stop. A finished study teaches more than an overworked one.</p>`}}
 ];
 
-// ---------- Artist search (Wikidata + Wikimedia Commons) ----------
+// ---------- Artist search (Wikidata + Wikimedia Commons) with a saved library ----------
+// Every search is saved in this browser (localStorage), and artists.json ships with the app as a seed.
+// The app checks the browser library, then the seed, and only goes online for artists it has never seen.
 const WD='https://www.wikidata.org/w/api.php?format=json&origin=*&',CM='https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
-const sres=$('sres');let who=null,others=[];
+const sres=$('sres');let who=null,others=[],whoSrc='';
 const status=t=>{sres.innerHTML=`<p class="note"></p>`;sres.firstChild.textContent=t};
-const NET='Search could not reach Wikidata. Inside claude.ai outside requests are blocked; use the standalone version (painting-tutor.html or the GitHub Pages site) to search.';
-async function searchArtist(q){
-  status('Searching…');let s;try{s=await fetch(WD+'action=wbsearchentities&language=en&type=item&limit=20&search='+encodeURIComponent(q)).then(r=>r.json())}catch(e){status(NET);return}
+const NET='Search could not reach Wikidata. Inside claude.ai outside requests are blocked; use the standalone version (painting-tutor.html or the GitHub Pages site) to search. Artists already in the library still work.';
+const SEED=(()=>{const s={"v":1,"q":{"vermeer":"Q41264","johannes vermeer":"Q41264","j m w turner":"Q159758","joseph mallord william turner":"Q159758","claude monet":"Q296","vincent van gogh":"Q5582","van gogh":"Q5582","john constable":"Q159297"},"a":{
+"Q41264":{"label":"Johannes Vermeer","desc":"Dutch painter (1632–1675)","others":[{"id":"Q944834","label":"Jan Vermeer van Haarlem","description":"Dutch landscape painter (1656-1705)"},{"id":"Q3159680","label":"Jan Vermeer van Haarlem the Elder","description":"painter from the Northern Netherlands and father of Barend, Isaac, and Jan Vermeer or van der Meer II (1628-1691)"},{"id":"Q15149310","label":"Johannes van der Meer","description":"Dutch painter"}],"saved":"2026-12-06","p":[
+["Q32234","Diana and her Nymphs","1650","Mauritshuis","Johannes Vermeer - Diana and her Nymphs - 406 - Mauritshuis.jpg"],
+["Q927449","Christ in the House of Martha and Mary","1654","Scottish National Gallery","Johannes (Jan) Vermeer - Christ in the House of Martha and Mary - Google Art Project.jpg"],
+["Q94006","Saint Praxedis","1655","National Museum of Western Art","Vermeer saint praxedis.jpg"],
+["Q63692","The Procuress","1656","Staatliche Kunstsammlungen Dresden","Johannes Vermeer - The Procuress - Google Art Project.jpg"],
+["Q684935","A Girl Asleep","1657","Metropolitan Museum of Art","Vermeer young women sleeping.jpg"],
+["Q467376","Officer and Laughing Girl","1658","The Frick Collection","Johannes Vermeer - De Soldaat en het Lachende Meisje - Google Art Project.jpg"],
+["Q586035","The Little Street","1658","Rijksmuseum","Johannes Vermeer - Gezicht op huizen in Delft, bekend als 'Het straatje' - Google Art Project.jpg"],
+["Q700251","Girl Reading a Letter at an Open Window","1658","Staatliche Kunstsammlungen Dresden","Jan Vermeer van Delft - Brieflezend meisje bij het venster (ca. 1657-59).jpg"],
+["Q1169874","The Girl with the Wine Glass","1658","Herzog Anton Ulrich Museum","Jan Vermeer van Delft 006.jpg"],
+["Q782639","The Glass of Wine","1659","Gemäldegalerie Berlin","Jan Vermeer van Delft - The Glass of Wine - Google Art Project.jpg"],
+["Q167605","The Milkmaid","1660","Rijksmuseum","Johannes Vermeer - Het melkmeisje - Google Art Project.jpg"],
+["Q386453","Woman with a Water Jug","1660","Metropolitan Museum of Art","Jan Vermeer van Delft 019.jpg"],
+["Q1219698","Girl Interrupted at her Music","1660","The Frick Collection","Vermeer Girl Interrupted at Her Music.jpg"],
+["Q523974","View of Delft","1661","Mauritshuis","Johannes Vermeer - View of Delft - 92 - Mauritshuis.jpg"],
+["Q839359","Woman with a Lute","1662","Metropolitan Museum of Art","Vermeer - Woman with a Lute near a window.jpg"],
+["Q2336984","The Music Lesson","1662","Royal Collection","Johannes Vermeer - Lady at the Virginal with a Gentleman, 'The Music Lesson' - Google Art Project.jpg"],
+["Q1169395","The Concert","1663","Isabella Stewart Gardner Museum","Vermeer The Concert.jpg"],
+["Q151143","Woman with a Pearl Necklace","1664","Gemäldegalerie Berlin","Jan Vermeer van Delft - Young Woman with a Pearl Necklace - Google Art Project.jpg"],
+["Q166937","Woman in Blue Reading a Letter","1664","Rijksmuseum","Vermeer, Johannes - Woman reading a letter - ca. 1662-1663.jpg"],
+["Q544315","The Astronomer","1664","Department of Paintings of the Louvre","Johannes Vermeer - The Astronomer - 1668.jpg"],
+["Q185372","Girl with a Pearl Earring","1665","Mauritshuis","1665 Girl with a Pearl Earring.jpg"],
+["Q958088","Study of a Young Woman","1665","Metropolitan Museum of Art","Vermeer-Portrait of a Young Woman.jpg"],
+["Q588695","The Art of Painting","1667","Kunsthistorisches Museum","Jan Vermeer - The Art of Painting - Google Art Project.jpg"],
+["Q45130","The Geographer","1668","Städel Museum","Johannes Vermeer, Der Geograf, 1669.png"],
+["Q735061","The Love Letter","1668","Rijksmuseum","Johannes Vermeer - 'De liefdesbrief' - Google Art Project.jpg"],
+["Q1216387","The Lacemaker","1669","Department of Paintings of the Louvre","Johannes Vermeer - The lacemaker (c.1669-1671).jpg"],
+["Q467359","Allegory of the Catholic Faith","1670","Metropolitan Museum of Art","Johannes Vermeer, Allegory of the Catholic Faith, The Metropolitan Museum of Art.jpg"],
+["Q641666","Lady Writing a Letter with her Maid","1670","National Gallery of Ireland","Woman writing a letter, with her maid, by Johannes Vermeer.jpg"],
+["Q2267440","A Young Woman seated at a Virginal","1670","National Gallery","Jan Vermeer van Delft - Jonge vrouw aan een virginaal (ca. 1670-72).jpg"],
+["Q2624258","A Young Woman Standing at a Virginal","1670","National Gallery","Jan Vermeer van Delft - Jonge vrouw staande bij een virginaal (ca. 1670-72).jpg"]],"img":{}},
+"Q159758":{"label":"J. M. W. Turner","desc":"English painter and draftsman (c. 1775–1851)","others":[],"saved":"2026-12-06","p":[
+["Q18687261","Morning amongst the Coniston Fells, Cumberland","1798","National Gallery","(Barcelona) Morning amongst the Coniston Fells, Cumberland - William Turner - Tate Britain.jpg"],
+["Q18674599","Bonneville, Savoy","1803","Dallas Museum of Art","Joseph Mallord William Turner - Bonneville, Savoy - 1985.97.FA - Dallas Museum of Art.jpg"],
+["Q18687275","The Shipwreck","1805","National Gallery","Joseph Mallord William Turner - The Shipwreck - Google Art Project.jpg"],
+["Q18687417","Walton Reach","1805","National Gallery","Joseph Mallord William Turner - Walton Reach - Google Art Project.jpg"],
+["Q18687429","The Thames near Walton Bridges","1805","National Gallery","Joseph Mallord William Turner - The Thames near Walton Bridges - Google Art Project.jpg"],
+["Q18687390","Trees beside the River, with Bridge in the Middle Distance","1806","National Gallery","Joseph Mallord William Turner - Trees beside the River, with Bridge in the Middle Distance - Google Art Project.jpg"],
+["Q18687403","Shipping at the Mouth of the Thames","1806","National Gallery","Joseph Mallord William Turner - Shipping at the Mouth of the Thames - Google Art Project.jpg"],
+["Q18687364","Cliveden on Thames","1807","National Gallery","Joseph Mallord William Turner - Cliveden on Thames - Google Art Project.jpg"],
+["Q18687299","Union of the Thames and Isis","1808","National Gallery","Joseph Mallord William Turner - Union of the Thames and Isis ('Dorchester Mead, Oxfordshire) - Google Art Project.jpg"],
+["Q18687353","View of Richmond Hill and Bridge","1808","National Gallery","Joseph Mallord William Turner - View of Richmond Hill and Bridge - Google Art Project.jpg"],
+["Q18687310","London from Greenwich Park","1809","National Gallery","Joseph Mallord William Turner - London from Greenwich Park - Google Art Project.jpg"],
+["Q18687324","Fishing upon the Blythe-Sand, Tide Setting In","1809","National Gallery","Joseph Mallord William Turner - Fishing upon the Blythe-Sand, Tide Setting In - Google Art Project.jpg"],
+["Q18748972","Raby Castle, the Seat of the Earl of Darlington","1817","Walters Art Museum","Joseph Mallord William Turner - Raby Castle, the Seat of the Earl of Darlington - Walters 3741.jpg"],
+["Q18687341","England: Richmond Hill, on the Prince Regent's Birthday","1819","National Gallery","Joseph Mallord William Turner - England- Richmond Hill, on the Prince Regent's Birthday - Google Art Project.jpg"],
+["Q18687466","The Bay of Baiae, with Apollo and the Sibyl","1823","National Gallery","Joseph Mallord William Turner - The Bay of Baiae, with Apollo and the Sibyl - Google Art Project.jpg"],
+["Q18687288","Death on a pale horse","1825","National Gallery","Joseph Mallord William Turner - Death on a pale horse - Google Art Project.jpg"],
+["Q18687560","The Harbor of Dieppe","1825","The Frick Collection","Joseph Mallord William Turner - The Harbor of Dieppe - Google Art Project.jpg"],
+["Q18687453","Forum Romanum, for Mr Soane's Museum","1826","Tate","Joseph Mallord William Turner - Forum Romanum, for Mr Soane's Museum - Google Art Project.jpg"],
+["Q18687524","Italian Landscape with Bridge and Tower","1827","National Gallery","Joseph Mallord William Turner - Italian Landscape with Bridge and Tower - Google Art Project.jpg"],
+["Q18687532","Tivoli, the Cascatelle","1827","National Gallery","Joseph Mallord William Turner - Tivoli, the Cascatelle - Google Art Project.jpg"],
+["Q18687378","The Thames above Waterloo Bridge","1830","National Gallery","Joseph Mallord William Turner - The Thames above Waterloo Bridge - Google Art Project.jpg"],
+["Q18687480","Caligula's Palace and Bridge","1831","National Gallery","Joseph Mallord William Turner - Caligula's Palace and Bridge - Google Art Project.jpg"],
+["Q18687252","Disaster at Sea","1835","National Gallery","Joseph Mallord William Turner - A Disaster at Sea - Google Art Project.jpg"],
+["Q18687494","Venice, the Bridge of Sighs","1840","National Gallery","Joseph Mallord William Turner - Venice, the Bridge of Sighs - Google Art Project.jpg"],
+["Q18687516","The Ponte Delle Torri, Spoleto","1840","National Gallery","(Barcelona) The Ponte Delle Torri - Spoleto C.1840-5 - William Turner - Tate Britain.jpg"],
+["Q18687544","Venice with the Salute","1840","National Gallery","Joseph Mallord William Turner - Venice with the Salute - Google Art Project.jpg"],
+["Q18687555","Landscape with Water","1840","National Gallery","(Barcelona) Landscape with Water - c.1840-5 - William Turner - Tate Britain.jpg"],
+["Q18687442","The Dogano, San Giorgio, Citella, from the Steps of the Europa","1842","National Gallery","Joseph Mallord William Turner - The Dogano, San Giorgio, Citella, from the Steps of the Europa - Google Art Project.jpg"],
+["Q18687507","The Sun of Venice Going to Sea","1843","National Gallery","Joseph Mallord William Turner - The Sun of Venice Going to Sea - Google Art Project.jpg"],
+["Q18748968","Grand Canal, Venice","1850","Walters Art Museum","Joseph Mallord William Turner - Grand Canal, Venice - Walters 37132.jpg"]],"img":{}},
+"Q296":{"label":"Claude Monet","desc":"French painter (1840–1926)","others":[],"saved":"2026-12-06","p":[
+["Q1167912","Luncheon on the Grass","1865","Musée d'Orsay","Monet dejeunersurlherbe.jpg"],
+["Q829572","Camille","1866","Kunsthalle Bremen","Claude Monet - Camille.JPG"],
+["Q2734892","Women in the Garden","1866","Musée d'Orsay","Claude Monet 024.jpg"],
+["Q432253","Garden at Sainte-Adresse","1867","Metropolitan Museum of Art","Claude Monet - Jardin à Sainte-Adresse.jpg"],
+["Q681876","Woman in the Garden","1867","Hermitage Museum","Claude Monet 022.jpg"],
+["Q734082","Regatta at Sainte-Adresse","1867","Metropolitan Museum of Art","Claude Monet, 1867, Regatta at Sainte-Adresse, Metropolitan Museum of Art.jpg"],
+["Q941549","La Grenouillère","1869","Metropolitan Museum of Art","Claude Monet La Grenouillére.jpg"],
+["Q3632885","Bathers at La Grenouillère","1869","National Gallery","Monet - Bathers at La Grenouillère.jpg"],
+["Q3146246","Hôtel des Roches Noires","1870","Musée d'Orsay","Claude Monet - Hôtel des roches noires. Trouville - Google Art Project.jpg"],
+["Q328523","Impression, Sunrise","1872","Musée Marmottan Monet","Monet - Impression, Sunrise.jpg"],
+["Q3454959","Régates à Argenteuil","1872","Musée d'Orsay","Claude Monet - Regattas at Argenteuil - Google Art Project.jpg"],
+["Q3793016","Le Bassin d'Argenteuil","1872","Musée d'Orsay","Claude Monet - Bassin d'Argenteuil - Google Art Project.jpg"],
+["Q2939683","Le boulevard des Capucines","1873","Pushkin Museum of Fine Arts","Claude Monet 009.jpg"],
+["Q3231771","The Poppy Field near Argenteuil","1873","Musée d'Orsay","Claude Monet - Poppy Field - Google Art Project.jpg"],
+["Q1212084","The Railway Bridge at Argenteuil","1874","Musée d'Orsay","Le Pont d'Argenteuil - Claude Monet.jpg"],
+["Q2270028","La Gare Saint-Lazare","1877","Musée d'Orsay","La Gare Saint-Lazare - Claude Monet.jpg"],
+["Q3791331","The Turkeys","1877","Musée d'Orsay","Monet - Truthähne.jpg"],
+["Q3212522","La Rue Montorgueil","1878","Musée d'Orsay","Claude Monet - The Rue Montorgueil in Paris. Celebration of June 30, 1878 - Google Art Project.jpg"],
+["Q1114220","Poppy Field near Vétheuil","1879","Foundation E.G. Bührle Collection","Claude Monet - Champ de coquelicots près de Vétheuil.jpg"],
+["Q2381272","Camille Monet on her deathbed","1879","Musée d'Orsay","Claude Monet - Camille Monet sur son lit de mort.JPG"],
+["Q2070487","Beach in Pourville","1882","National Museum in Poznań","Monet Claude, The Beach at Pourville, 1882.jpg"],
+["Q3234987","Fishermen in Poissy","1882","Belvedere","Claude Monet - Angler auf der Seine bei Poissy - 1288 - Österreichische Galerie Belvedere.jpg"],
+["Q3696344","Haystack near Giverny","1884","Pushkin Museum of Fine Arts","Claude Monet - Meule près de Giverny (1889) - Pushkin Museum Ж-3398.jpg"],
+["Q3232513","The Cliffs at Étretat","1885","Clark Art Institute","Claude Monet The Cliffs at Etretat.jpg"],
+["Q1451508","Woman with a Parasol, facing left","1886","Musée d'Orsay","Femme à l'ombrelle tournée vers la gauche - Claude Monnet - Musée d'Orsay RF 2621.jpg"],
+["Q2385427","Femme à l'ombrelle tournée vers la droite","1886","Musée d'Orsay","Femme à l'ombrelle tournée vers la droite - Claude Monnet - Musée d'Orsay RF 2620.jpg"],
+["Q3696343","Haystack at Giverny","1886","Hermitage Museum","Monet, Claude - Haystack at Giverny.jpg"],
+["Q3220338","The Water Lily Pond: Green Harmony","1899","Musée d'Orsay","Claude Monet - Water Lilies and Japanese Bridge.jpg"],
+["Q2872715","Autoportrait","1917","Musée d'Orsay","Claude Monet-Portrait de l'artiste-1917.jpg"],
+["Q2450237","Weeping Willow","1918","Kimbell Art Museum","Claude Monet Weeping Willow.jpg"]],"img":{}},
+"Q5582":{"label":"Vincent van Gogh","desc":"Dutch painter (1853–1890)","others":[{"id":"Q102441871","label":"Vincent van Gogh","description":"Dutch art dealer (1866-1911), cousin of the painter"}],"saved":"2026-12-06","p":[
+["Q7617094","Still Life with Straw Hat","1881","Kröller-Müller Museum","Still Life with Yellow Straw Hat - Vincent Van Gogh.jpg"],
+["Q5179827","Cows in the Meadow","1883","Museo Soumaya","Vincent van Gogh - Cows in the Meadow (1883).jpg"],
+["Q5435592","Farm with Stacks of Peat","1883","Van Gogh Museum","Boerderij met turfhopen - s0130V1962 - Van Gogh Museum.jpg"],
+["Q5435846","Farmhouse Among Trees","1883","Museum of John Paul II Collection","Farmhouses Among Trees.jpg"],
+["Q5435853","Farmhouses in Loosduinen near The Hague at Twilight","1883","Centraal Museum","Van Gogh - Bauernhäuser in Loosduinen bei Den Haag in der Morgendämmerung.jpeg"],
+["Q5047026","Cart with Black Ox","1884","Portland Art Museum","Vincent van Gogh - Charrette de boeuf.jpg"],
+["Q5047027","Cart with Red and White Ox","1884","Kröller-Müller Museum","Van Gogh - Karren mit rotbraunem Ochsen.jpeg"],
+["Q7930704","Farming Village at Twilight","1884","Rijksmuseum","Boerendorp in de avond Rijksmuseum SK-A-3307.jpeg"],
+["Q7973322","Water Mill at Kollen near Nuenen","1884","Noordbrabants Museum","Vincent van Gogh - Water mill at Kollen (1884).jpg"],
+["Q7536969","Skull of a Skeleton with Burning Cigarette","1886","Van Gogh Museum","Kop van een skelet met brandende sigaret - s0083V1962 - Van Gogh Museum.jpg"],
+["Q7916475","Vase with Red Poppies","1886","Wadsworth Atheneum Museum of Art","Van Gogh - Vase mit rotem Klatschmohn.jpeg"],
+["Q9145110","Terrace in the Luxembourg Gardens","1886","","Van Gogh - Allee im Jardin du Luxembourg.jpeg"],
+["Q9371667","Bowl with Zinnias and Other Flowers","1886","National Gallery of Canada","Van Gogh - Vase mit Feldblumen.jpeg"],
+["Q9162657","Self-Portrait","1887","Art Institute of Chicago","Vincent van Gogh - Self-Portrait - 1954.326 - Art Institute of Chicago.jpg"],
+["Q9213165","Sunflowers","1887","Metropolitan Museum of Art","Two sunflowers.jpg"],
+["Q6426375","Landscape with Snow","1888","Solomon R. Guggenheim Museum","Van Gogh - Landschaft im Schnee.jpg"],
+["Q7232350","Portrait of the Artist's Mother","1888","Norton Simon Museum","Van Gogh - Bildnis der Mutter des Künstlers.jpeg"],
+["Q7776916","The Zouave","1888","Van Gogh Museum","Van Gogh - Der Zuave (Halbfigur).jpeg"],
+["Q9162674","Self-portrait","1888","Van Gogh Museum","Zelfportret als schilder - s0022V1962 - Van Gogh Museum.jpg"],
+["Q9209559","The Brothel","1888","Barnes Foundation","Vincent van Gogh - The Brothel (Le Lupanar) - BF104 - Barnes Foundation.jpg"],
+["Q9248352","Baby Marcelle Roulin","1888","Van Gogh Museum","Van Gogh - Marcelle Roulin als Baby1.jpeg"],
+["Q9332868","Dance Hall in Arles","1888","Musée d'Orsay","Van Gogh - Tanzsaal in Arles.jpg"],
+["Q9371890","Entrance to the Public Park in Arles","1888","The Phillips Collection","Van Gogh - Eingang zum Park in Arles mit Spaziergängern.jpeg"],
+["Q9162686","Self-portrait","1889","National Museum of Art, Architecture and Design","Vincent van Gogh - Self-portrait, 1889 (Nasjonalmuseet, Oslo).jpg"],
+["Q9212498","The Olive Trees","1889","Museum of Modern Art","Van Gogh The Olive Trees..jpg"],
+["Q5930190","Road with Cypress and Star","1890","Kröller-Müller Museum","Vincent van Gogh - Road with Cypress and Star - c. 12-15 May 1890.jpg"],
+["Q7200652","Plain near Auvers","1890","Bavarian State Painting Collections","GOGH, VINCENT-VAN-EBENE-BEI-AUVERS-Neue Pinakothek 9584 BSTGS.jpg"],
+["Q9208356","The Good Samaritan","1890","Kröller-Müller Museum","Van Gogh - Der barmherzige Samariter.jpeg"],
+["Q9248356","Child with Orange","1890","Villa Flora","Van Gogh Kind mit Orange.jpeg"],
+["Q9339733","Flowering meadow with trees and dandelions","1890","Kröller-Müller Museum","Flowering meadow with trees and dandelions - Vincent Van Gogh.jpg"]],"img":{}},
+"Q159297":{"label":"John Constable","desc":"English painter (1776-1837)","others":[],"saved":"2026-12-06","p":[
+["Q4574726","Dedham Vale","1802","Victoria and Albert Museum","Constable DeadhamVale.jpg"],
+["Q19905306","Stoke-by-Nayland","1810","Metropolitan Museum of Art","Stoke-by-Nayland MET DP164805.jpg"],
+["Q3634799","Boat-building near Flatford Mill","1815","Victoria and Albert Museum","Boat-building near Flatford Mill (Constable).jpg"],
+["Q960383","Weymouth Bay: Bowleaze Cove and Jordon Hill","1816","National Gallery","John Constable - Weymouth Bay (1816-17) - National Gallery, London.jpg"],
+["Q3794919","Flatford Mill","1816","Tate","Flatford Mill (Scene on a Navigable River) by John Constable, Tate Britain.JPG"],
+["Q19905109","Mrs. James Pulham Sr. (Frances Amys, ca. 1766–1856)","1818","Metropolitan Museum of Art","Mrs. James Pulham Sr. (Frances Amys, ca. 1766–1856) MET DP162142.jpg"],
+["Q19857203","The White Horse","1819","The Frick Collection","The White Horse by John Constable.jpg"],
+["Q519759","Dedham Lock and Mill","1820","Victoria and Albert Museum","John Constable - Dedham Lock and Mill.jpg"],
+["Q18748954","The Old Mill","1820","Walters Art Museum","John Constable - The Old Mill - Walters 3715.jpg"],
+["Q18938010","View of Salisbury","1820","Department of Paintings of the Louvre","Constable - Vue de Salisbury (Wiltshire), 1820, RF 1952 25.jpg"],
+["Q2366825","The Hay Wain","1821","National Gallery","John Constable - The Hay Wain (1821).jpg"],
+["Q18686694","The Grove, or the Admiral's House in Hampstead","1821","Alte Nationalgalerie","John Constable - The Grove, or the Admiral's House in Hampstead - Google Art Project.jpg"],
+["Q19896707","Salisbury Cathedral from the Bishop's Garden","1821","São Paulo Museum of Art","John constable, cattedrale di salisbury vista dal giardino del vescovo, 1821-22, 01.jpg"],
+["Q20197352","A View on Hampstead Heath with Harrow in the Distance","1822","Fine Arts Museums of San Francisco","John Constable - A View on Hampstead Heath with Harrow in the Distance (1822).jpg"],
+["Q398973","Salisbury Cathedral from the Bishop's Grounds","1823","Victoria and Albert Museum","John Constable - Salisbury Cathedral from the Bishop's Grounds.jpg"],
+["Q18937975","Helmingham Dell (Louvre)","1823","Department of Paintings of the Louvre","Constable - Helmingham Dell (Suffolk), 1823, RF 1948 5.jpg"],
+["Q18918085","Landscape","1825","MuMa Museum of modern art André Malraux","MuMA - Constable - Landscape.JPG"],
+["Q19896685","Salisbury Cathedral from the Bishop's Garden","1825","Metropolitan Museum of Art","Salisbury Cathedral from the Bishop's Garden John Constable.jpeg"],
+["Q2272625","The Cornfield","1826","National Gallery","Constable - The Cornfield.jpg"],
+["Q3665744","The Chain Pier, Brighton","1826","National Gallery","John Constable - Chain Pier, Brighton.jpg"],
+["Q19896698","Salisbury Cathedral from the Bishop's Garden","1826","The Frick Collection","John Constable - Salisbury Cathedral from the Bishop's Garden - Google Art Project.jpg"],
+["Q5637936","Hadleigh Castle (sketch)","1828","National Gallery","John Constable (1776-1837) - Sketch for 'Hadleigh Castle' - N04810 - National Gallery.jpg"],
+["Q18685512","The Vale of Dedham","1828","National Galleries Scotland","John Constable - Dedham Vale - NG 2016 - National Galleries of Scotland.jpg"],
+["Q398126","Salisbury Cathedral from the Meadows","1831","Tate","Constable Salisbury meadows.jpg"],
+["Q2998599","Cottage at East Bergholt","1833","Lady Lever Art Gallery","John Constable - Cottage at East Bergholt.jpg"],
+["Q19930153","Netley Abbey","1833","Herbert F. Johnson Museum of Art","Netley Abbey ca. 1833 by John Constable.jpg"],
+["Q5884945","Valley Farm","1835","National Gallery","John Constable (1776-1837) - The Valley Farm - N00327 - National Gallery.jpg"],
+["Q3664409","Cenotaph to the Memory of Sir Joshua Reynolds","1836","National Gallery","John Constable - Cenotaph to the Memory of Sir Joshua Reynolds - Google Art Project.jpg"],
+["Q19930156","Stonehenge at Sunset","1836","Yale Center for British Art","John Constable - Stonehenge at Sunset - Google Art Project.jpg"],
+["Q18599101","The Watermill","1850","Nationalmuseum","Constable - The Watermill, NM 2008.jpg"]],"img":{}}
+}};return s&&s.a?s:{v:1,q:{},a:{}}})();
+const LIBKEY='pt-artists';
+const lib=(()=>{try{const l=JSON.parse(localStorage.getItem(LIBKEY)||'null');if(l&&l.a)return l}catch(e){}return{v:1,q:{},a:{}}})();
+// When served from a website, pick up a newer artists.json without needing a rebuild.
+if(/^https?:/.test(location.protocol)&&!window.claude)fetch('artists.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.a){Object.assign(SEED.q,j.q||{});for(const k in j.a)if(!SEED.a[k]||(j.a[k].saved||'')>=(SEED.a[k].saved||''))SEED.a[k]=j.a[k];renderLib()}}).catch(()=>{});
+const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const recOf=id=>lib.a[id]||SEED.a[id]||null;
+const allIds=()=>[...new Set(Object.keys(SEED.a).concat(Object.keys(lib.a)))];
+function persist(){try{localStorage.setItem(LIBKEY,JSON.stringify(lib));return true}catch(e){
+  // Storage full: drop cached image links (they can be fetched again) and retry once.
+  for(const k in lib.a)lib.a[k].img={};try{localStorage.setItem(LIBKEY,JSON.stringify(lib));return true}catch(e2){return false}}}
+function findCached(q){const k=norm(q);if(!k)return null;const id=lib.q[k]||SEED.q[k];if(id&&recOf(id))return id;
+  // Also match a cached artist's name, or their surname, e.g. "monet" finds Claude Monet.
+  return allIds().find(i=>{const n=norm(recOf(i).label);return n===k||n.endsWith(' '+k)})||null}
+function useRec(id,src){const r=recOf(id);who={id,label:r.label,desc:r.desc||''};others=(r.others||[]).filter(o=>o.id!==id);whoSrc=src;
+  S.pool=r.p.map(([item,title,year,where,file])=>({item,title,year,where,file}));}
+async function searchArtist(q,online){
+  if(!online){const id=findCached(q);if(id){useRec(id,lib.a[id]?'lib':'seed');draw3();return}}
+  status('Searching Wikidata…');let s;try{s=await fetch(WD+'action=wbsearchentities&language=en&type=item&limit=20&search='+encodeURIComponent(q)).then(r=>r.json())}catch(e){status(NET);return}
   const c=(s.search||[]).filter(x=>/painter|artist|printmaker|draughts|illustrator/i.test(x.description||'')&&!/(painting|print|drawing|work|sculpture) by/i.test(x.description||''));
   if(!c.length){status('No painter found with that name. Try the full name, for example Joseph Mallord William Turner.');return}
-  others=c.slice(1,4);loadArtist(c[0].id,c[0].label,c[0].description);
+  others=c.slice(1,4).map(o=>({id:o.id,label:o.label,description:o.description||''}));
+  lib.q[norm(q)]=c[0].id;who=null;loadArtist(c[0].id,c[0].label,c[0].description,online);
 }
-async function loadArtist(id,label,desc){
+async function loadArtist(id,label,desc,online){
   if(who&&who.id!==id){const o=others.find(x=>x.id===id);others=others.filter(x=>x.id!==id).concat([{id:who.id,label:who.label,description:who.desc}]);if(o&&!desc)desc=o.description}
+  if(!online&&recOf(id)){const keep=others;useRec(id,lib.a[id]?'lib':'seed');if(keep.length)others=keep.filter(o=>o.id!==id);draw3();return}
   status(`Finding paintings by ${label}…`);who={id,label:label||id,desc:desc||''};
   const q=`SELECT ?item ?itemLabel ?image ?date ?collLabel WHERE { ?item wdt:P170 wd:${id}; wdt:P31 wd:Q3305213; wdt:P18 ?image. OPTIONAL{?item wdt:P571 ?date} OPTIONAL{?item wdt:P195 ?coll} SERVICE wikibase:label{bd:serviceParam wikibase:language "en".}} LIMIT 500`;
-  let r;try{r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q)).then(x=>x.json())}catch(e){status(NET);return}
-  const seen=new Set();S.pool=r.results.bindings.filter(b=>{const k=b.item.value;if(seen.has(k))return false;seen.add(k);return true});
+  let r;try{const x=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q));if(x.status===429||x.status>=500){status('Wikidata is busy right now. Wait a minute and press Find again.');return}r=await x.json()}catch(e){status(NET);return}
+  const seen=new Set(),isQ=v=>!v||/^Q\d+$/.test(v)||/^https?:/.test(v),copy=/\((after|follower of|attributed to|style of|circle of|school of|imitator of|copy after|workshop of)\)/i;
+  S.pool=r.results.bindings.filter(b=>{const k=b.item.value;if(seen.has(k))return false;seen.add(k);return true}).map(b=>{
+    const file=decodeURIComponent(b.image.value.split('FilePath/')[1]||'').replace(/_/g,' ');
+    return{item:b.item.value.split('/').pop(),title:isQ(b.itemLabel&&b.itemLabel.value)?(file.replace(/\.[A-Za-z0-9]+$/,'')||'Untitled'):b.itemLabel.value,
+      year:b.date?b.date.value.slice(0,4).replace(/^-?0+/,''):'',where:b.collLabel&&!isQ(b.collLabel.value)?b.collLabel.value:'',file}}).filter(p=>p.file&&!copy.test(p.file));
   if(!S.pool.length){status(`No paintings with images found for ${who.label}.`);return}
-  draw3();
+  const old=recOf(id);
+  lib.a[id]={label:who.label,desc:who.desc,others,saved:new Date().toISOString().slice(0,10),p:S.pool.map(p=>[p.item,p.title,p.year,p.where,p.file]),img:old&&old.img||{}};
+  lib.q[norm(who.label)]=id;whoSrc='live';persist();renderLib();draw3();
 }
 async function draw3(){
-  if(!S.pool.length)return;status('Picking 3 paintings…');
-  const pick=S.pool.slice().sort(()=>Math.random()-.5).slice(0,3);
-  const titles=pick.map(b=>'File:'+decodeURIComponent(b.image.value.split('/FilePath/')[1]||'').replace(/_/g,' '));
-  let ii;try{ii=await fetch(CM+'action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1280&titles='+encodeURIComponent(titles.join('|'))).then(r=>r.json())}catch(e){status(NET);return}
-  const pages=Object.values(ii.query.pages||{}),norm=(ii.query.normalized||[]);
-  const byT=t=>{const n=norm.find(x=>x.from===t);const tt=n?n.to:t;return pages.find(p=>p.title===tt)};
-  const isQ=v=>!v||/^Q\d+$/.test(v);
-  S.found=pick.map((b,i)=>{const pg=byT(titles[i]),inf=pg&&pg.imageinfo&&pg.imageinfo[0];if(!inf)return null;
-    const t=inf.thumburl||inf.url,clean=t.replace('https://thumb.wikimedia.org/','https://upload.wikimedia.org/').replace(/\?.*$/,'');
-    return{id:'w'+b.item.value.split('/').pop(),artistName:who.label,title:isQ(b.itemLabel.value)?(titles[i].slice(5).replace(/\.[A-Za-z0-9]+$/,'')||'Untitled'):b.itemLabel.value,
-      year:b.date?b.date.value.slice(0,4).replace(/^-?0+/,''):'',where:b.collLabel&&!isQ(b.collLabel.value)?b.collLabel.value:'',img:clean,alt:t,page:inf.descriptionurl,
-      lic:(inf.extmetadata&&inf.extmetadata.LicenseShortName&&inf.extmetadata.LicenseShortName.value||'').replace(/<[^>]*>/g,'')}}).filter(Boolean);
+  if(!S.pool.length)return;
+  const pick=S.pool.slice().sort(()=>Math.random()-.5).slice(0,3),rec=recOf(who.id)||{img:{}};rec.img=rec.img||{};
+  const need=pick.filter(p=>!rec.img[p.file]);
+  if(need.length){status('Picking 3 paintings…');const titles=need.map(p=>'File:'+p.file);let ii;
+    try{ii=await fetch(CM+'action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1280&titles='+encodeURIComponent(titles.join('|'))).then(r=>r.json())}catch(e){ii=null}
+    if(ii&&ii.query){const pages=Object.values(ii.query.pages||{}),nm=ii.query.normalized||[];
+      need.forEach((p,i)=>{const n=nm.find(x=>x.from===titles[i]),pg=pages.find(g=>g.title===(n?n.to:titles[i])),inf=pg&&pg.imageinfo&&pg.imageinfo[0];if(!inf)return;
+        const t=inf.thumburl||inf.url;rec.img[p.file]=[t.replace('https://thumb.wikimedia.org/','https://upload.wikimedia.org/').replace(/\?.*$/,''),inf.descriptionurl,(inf.extmetadata&&inf.extmetadata.LicenseShortName&&inf.extmetadata.LicenseShortName.value||'').replace(/<[^>]*>/g,'')]});
+      if(lib.a[who.id]===rec)persist()}}
+  // Without a stored image link, build the standard Commons file URL so cached artists still show offline-first.
+  const fp=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f.replace(/ /g,'_'))+'?width=1280';
+  S.found=pick.map(p=>{const m=rec.img[p.file],u=m?m[0]:fp(p.file);
+    return{id:'w'+p.item,artistName:who.label,title:p.title,year:p.year,where:p.where,img:u,alt:u,page:m?m[1]:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.file.replace(/ /g,'_')),lic:m?m[2]:''}}).filter(Boolean);
   renderFound();if(S.found[0]){S.pid=S.found[0].id;renderCards();openPainting(S.found[0])}
 }
 function renderFound(){
   if(!who||!S.found.length)return;
   const th=p=>imgCache[p.id]?`style="background-image:url('${imgCache[p.id].src}')"`:'';
+  const r=recOf(who.id),src=whoSrc==='live'?'Searched online just now and saved to your library.':whoSrc==='seed'?'From the app’s built-in library (artists.json), no search needed.':`From your saved library${r&&r.saved?' ('+r.saved+')':''}, no search needed.`;
   sres.innerHTML=`<h3></h3><p class="note who-d"></p><div class="lists">${S.found.map(p=>`<button class="card" data-p="${esc(p.id)}" aria-pressed="${S.pid===p.id}"><span class="th" ${th(p)}>${imgCache[p.id]?'':esc(p.year)}</span><b>${esc(p.title)}</b><small>${esc(p.year)}</small></button>`).join('')}</div>
-   <button data-shuffle>Show 3 more</button>${others.length?`<p class="note">Not who you meant? ${others.map(o=>`<button class="lnk" data-who="${esc(o.id)}" data-name="${esc(o.label)}">${esc(o.label)}</button>`).join(' ')}</p>`:''}`;
-  sres.querySelector('h3').textContent=`${who.label} · ${S.pool.length} paintings`;sres.querySelector('.who-d').textContent=who.desc;
+   <button data-shuffle>Show 3 more</button><p class="note src"></p>${whoSrc!=='live'?`<button class="lnk" data-refresh>Search online again</button>`:''}${others.length?`<p class="note">Not who you meant? ${others.map(o=>`<button class="lnk" data-who="${esc(o.id)}" data-name="${esc(o.label)}">${esc(o.label)}</button>`).join(' ')}</p>`:''}`;
+  sres.querySelector('h3').textContent=`${who.label} · ${S.pool.length} paintings`;sres.querySelector('.who-d').textContent=who.desc;sres.querySelector('.src').textContent=src;
+  renderLib();
 }
+function renderLib(){const box=$('slib');if(!box)return;const ids=allIds();
+  if(!ids.length){box.innerHTML='';return}
+  box.innerHTML=`${window.claude?'<p class="note">Inside claude.ai the app cannot reach the internet, so only artists already in the library can be found here. Live search works in the downloaded file or on GitHub Pages.</p>':''}<p class="sl">Artist library · ${ids.length}</p><p class="note">${ids.map(i=>`<button class="lnk" data-lib="${esc(i)}">${esc(recOf(i).label)}</button>`).join(' ')}</p>
+   ${window.claude?'':`<div class="sr"><button data-export>Export library (artists.json)</button>${Object.keys(lib.a).length?'<button data-clearlib>Clear saved</button>':''}</div>`}`}
+function exportLib(){const out={v:1,q:Object.assign({},SEED.q,lib.q),a:Object.assign({},SEED.a,lib.a)};
+  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='artists.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('sf').addEventListener('submit',e=>{e.preventDefault();const q=$('sq').value.trim();if(q)searchArtist(q)});
+renderLib();
 
 // ---------- Art critic ----------
 function critMeasures(){
@@ -742,7 +1022,7 @@ function critMeasures(){
     f:hues.size>4?`${hues.size} strong hue families compete with each other.`:s.sat>.55?'Almost every colour is at full intensity, so nothing stands out.':`A controlled palette: ${hues.size||1} main hue famil${hues.size===1?'y':'ies'}, with intensity used selectively.`,
     tip:hues.size>4?'Pick one dominant hue family and one accent. Mix the others towards grey or towards the dominant hue.':s.sat>.55?'Let greyed, quieter colours fill most of the canvas and save pure colour for the focal point.':'Good. Keep your purest colour for the focal point.'});
   const w=s.warm/(s.warm+s.cool||1);
-  out.push({n:'Colour temperature',lens:'k',set(){S.kmode='temp'},
+  out.push({n:'Colour temperature',lens:'w',set(){S.tmode='map'},
     sc:w>.38&&w<.62?3:5,
     f:`${Math.round(w*100)}% of the coloured areas lean warm and ${100-Math.round(w*100)}% cool.`+(w>.38&&w<.62?' The split is nearly even.':''),
     tip:w>.38&&w<.62?'Let one temperature lead and use the other as an accent. A warm-light, cool-shadow scheme (or the reverse) is a simple start.':'One temperature leads, which unifies the picture. Use small touches of the opposite temperature for life.'});
@@ -796,10 +1076,10 @@ async function askClaude(){
     const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const s=S.A.stats,P=cur(),up=P.id==='upload';
     const prompt=`You are a patient fine art teacher. Look at the attached painting${up?' a student uploaded':`: "${P.title}" by ${P.artistName}${P.year?' ('+P.year+')':''}`}.
 1. ${up?'':'The artist is known; confirm it in the artist field. '}Identify the most likely artist and style from visual evidence (brushwork, palette, subject, composition). If unsure, give your best guess and say low confidence; if it looks like a student or unknown work, say "Unknown" and name the closest style.
-2. Write a lesson for a student, plain language, 2 or 3 sentences per item: o overview, c composition, v value structure, k colour and palette, l light and shadow, e edges, b brushwork, m mood, t the artist's technique.
+2. Write a lesson for a student, plain language, 2 or 3 sentences per item: o overview, c composition, f focal point and eye path, v value structure, n notan (two-value design), k colour and palette, w colour temperature, l light and shadow, e hard, soft and lost edges, b brushwork, d perspective and depth, m mood, t the artist's technique, h historical context (movement, period, why the artist painted this way).
 3. Write a how-to-paint-it guide: recommended canvas size and whether to start small or big; the ground/toning; a paint list (6 to 9 tube colours, common modern names such as Titanium white, Ultramarine blue, Cadmium yellow light, Yellow ochre, Burnt umber, Alizarin crimson, Viridian); 6 to 8 steps in painting order; 4 or 5 colour mixes for specific named regions of THIS painting, each with a recipe from the paint list and the target colour as a hex code.
 Measured facts to ground you: mean lightness ${s.mean.toFixed(0)}/100, value contrast ${s.range.toFixed(0)}, warm areas ${Math.round(s.warm*100)}%, main colours ${S.A.pal.map(p=>rgbHex(p.rgb)).join(', ')}.
-Return only JSON: {"artist":"","confidence":"low|medium|high","style":"","title_guess":"","reasoning":"one sentence","lessons":{"o":"","c":"","v":"","k":"","l":"","e":"","b":"","m":"","t":""},"guide":{"size":"","ground":"","paints":[""],"steps":[""],"mixes":[["region name","recipe","#rrggbb"]]}}`;
+Return only JSON: {"artist":"","confidence":"low|medium|high","style":"","title_guess":"","reasoning":"one sentence","lessons":{"o":"","c":"","f":"","v":"","n":"","k":"","w":"","l":"","e":"","b":"","d":"","m":"","t":"","h":""},"guide":{"size":"","ground":"","paints":[""],"steps":[""],"mixes":[["region name","recipe","#rrggbb"]]}}`;
     let out;try{out=await CAP.sample.json(prompt,{images:[blob],modelTier:'complex'})}catch(e){const r=await CAP.sample(prompt,{images:[blob],modelTier:'complex'});out=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
     P.claude=out;if(up)P.title=out.title_guess||P.title;
   }catch(e){$('whoBox').innerHTML='<p class="note">Claude could not answer just now. The measured lessons below still work; try again in a minute.</p>';S.busy=false;render();return}
@@ -809,15 +1089,15 @@ Return only JSON: {"artist":"","confidence":"low|medium|high","style":"","title_
 // ---------- interaction ----------
 let drag=false;const eff=()=>S.lens==='s'?STEPS[S.step].lens:S.lens;
 const pos=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
-stage.addEventListener('pointerdown',e=>{if(!S.A)return;const[x,y]=pos(e);if(eff()==='v'){drag=true;stage.setPointerCapture(e.pointerId);S.split=Math.max(0,Math.min(100,Math.round(x*1000)/10));top.style.clipPath=`inset(0 0 0 ${S.split}%)`;$('handle').style.left=`calc(${S.split}% - 1px)`}
+stage.addEventListener('pointerdown',e=>{if(!S.A)return;const[x,y]=pos(e);if(eff()==='v'||eff()==='n'){drag=true;stage.setPointerCapture(e.pointerId);S.split=Math.max(0,Math.min(100,Math.round(x*1000)/10));top.style.clipPath=`inset(0 0 0 ${S.split}%)`;$('handle').style.left=`calc(${S.split}% - 1px)`}
   if(eff()==='p'){const A=S.A,px=Math.floor(x*A.w),py=Math.floor(y*A.h),i=(py*A.w+px)*4;S.pick={rgb:[A.d[i],A.d[i+1],A.d[i+2]],L:A.L[py*A.w+px]};showPick(S.pick);drawMark(x,y)}});
 stage.addEventListener('pointerup',()=>drag=false);
-stage.addEventListener('pointerleave',()=>{$('probe').style.display='none';if(eff()==='b')ox.clearRect(0,0,ov.width,ov.height)});
+stage.addEventListener('pointerleave',()=>{$('probe').style.display='none';if(eff()==='b'){ox.clearRect(0,0,ov.width,ov.height);S.ovDraw&&S.ovDraw()}});
 stage.addEventListener('pointermove',e=>{const A=S.A;if(!A)return;const[x,y,r]=pos(e);if(x<0||x>1||y<0||y>1)return;
-  if(drag&&eff()==='v'){S.split=Math.round(x*1000)/10;top.style.clipPath=`inset(0 0 0 ${S.split}%)`;$('handle').style.left=`calc(${S.split}% - 1px)`}
+  if(drag&&(eff()==='v'||eff()==='n')){S.split=Math.round(x*1000)/10;top.style.clipPath=`inset(0 0 0 ${S.split}%)`;$('handle').style.left=`calc(${S.split}% - 1px)`}
   const Lv=A.L[Math.floor(y*A.h)*A.w+Math.floor(x*A.w)],pr=$('probe');pr.textContent=`Value ${Math.min(9,Math.floor(Lv/100*9)+1)} of 9 · L* ${Math.round(Lv)}`;pr.style.display='block';
   pr.style.left=Math.min(r.width-pr.offsetWidth-6,x*r.width+14)+'px';pr.style.top=Math.max(6,y*r.height-36)+'px';
-  if(eff()==='b'){const R=A.w/9,cx=x*A.w,cy=y*A.h;ox.clearRect(0,0,ov.width,ov.height);ox.save();ox.beginPath();ox.arc(cx,cy,R,0,7);ox.clip();ox.drawImage(src,cx-R/3,cy-R/3,2*R/3,2*R/3,cx-R,cy-R,2*R,2*R);ox.restore();ox.lineWidth=A.w/250;ox.strokeStyle='#fff';ox.beginPath();ox.arc(cx,cy,R,0,7);ox.stroke()}});
+  if(eff()==='b'){const R=A.w/9,cx=x*A.w,cy=y*A.h;ox.clearRect(0,0,ov.width,ov.height);S.ovDraw&&S.ovDraw();ox.save();ox.beginPath();ox.arc(cx,cy,R,0,7);ox.clip();ox.drawImage(src,cx-R/3,cy-R/3,2*R/3,2*R/3,cx-R,cy-R,2*R,2*R);ox.restore();ox.lineWidth=A.w/250;ox.strokeStyle='#fff';ox.beginPath();ox.arc(cx,cy,R,0,7);ox.stroke()}});
 function drawMark(x,y){const A=S.A;ox.clearRect(0,0,ov.width,ov.height);ox.lineWidth=A.w/250;ox.strokeStyle='#fff';ox.beginPath();ox.arc(x*A.w,y*A.h,A.w/45,0,7);ox.stroke();ox.strokeStyle='#000';ox.beginPath();ox.arc(x*A.w,y*A.h,A.w/45+A.w/250,0,7);ox.stroke()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
@@ -825,6 +1105,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.p==='upload'){S.pid='upload';renderCards();setImage(imgCache.upload);return}
   if(ds.who){loadArtist(ds.who,ds.name);return}
   if('shuffle'in ds){draw3();return}
+  if('refresh'in ds){if(who)loadArtist(who.id,who.label,who.desc,true);return}
+  if(ds.lib){$('sq').value=recOf(ds.lib).label;useRec(ds.lib,lib.a[ds.lib]?'lib':'seed');draw3();return}
+  if('export'in ds){exportLib();return}
+  if('clearlib'in ds){lib.q={};lib.a={};persist();renderLib();return}
   if(ds.p){S.pid=ds.p;const pp=cur();S.artist=pp&&pp.a||S.artist;save();renderCards();openPainting(cur());return}
   if(ds.cq){S.cq=S.cq===+ds.cq?-1:+ds.cq;render();return}
   if('critic'in ds){askCritic();return}
@@ -834,9 +1118,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.only){S.only=+ds.only;render();return}
   if(ds.vm){S.vmode=ds.vm;render()}if(ds.n){S.n=+ds.n;render()}if(ds.g){S.grid=ds.g;render()}if('heat'in ds){S.heat=!S.heat;render()}
   if(ds.km){S.kmode=ds.km;S.swatch=-1;render()}if(ds.sw){S.kmode='colour';S.swatch=S.swatch===+ds.sw?-1:+ds.sw;render()}
-  if(ds.em){S.emode=ds.em;render()}if('tex'in ds){S.tex=!S.tex;render()}
+  if(ds.em){S.emode=ds.em;render()}if(ds.et){const k={h:'eh',s:'es',l:'el'}[ds.et];S[k]=!S[k];render()}if(ds.tm){S.tmode=ds.tm;render()}if(ds.bm){S.bmode=ds.bm;render()}if(ds.nt){S.ntones=+ds.nt;render()}if('tex'in ds){S.tex=!S.tex;render()}
   if(ds.where){S.swatch=S.swatch===+ds.where?-1:+ds.where;render()}});
-document.addEventListener('input',e=>{if(e.target.id==='th'){S.thresh=+e.target.value;render()}if(e.target.id==='et'){S.ethr=+e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='th'){S.thresh=+e.target.value;render()}if(e.target.id==='et'){S.ethr=+e.target.value;render()}if(e.target.id==='nb'){S.nb=+e.target.value;render()}});
 stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('drop')});
 stage.addEventListener('dragleave',()=>stage.classList.remove('drop'));
 stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('drop');const f=e.dataTransfer.files[0];if(!f)return;const p=cur();if(p&&p.id!=='upload'&&!imgCache[p.id])attach(p,f);else upload(f)});

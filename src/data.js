@@ -73,7 +73,7 @@ const PAINTINGS = [
     t: "Late Turner: thin washes, scumbles and thick lead white, worked and scraped back. Many viewers in 1844 thought it looked unfinished."
    },
    G: { size: "Start small: 25 × 35 cm. Do two or three quick studies of about 30 minutes each. The aim is the diagonal and the contrast of soft and hard edges, not detail.",
-     ground: "White ground with a thin wash of raw sienna.",
+     ground: "White ground with a thin wash of yellow ochre, so the warm haze glows through.",
      steps: ["Draw one strong diagonal for the bridge, from the middle distance down to the lower right corner.",
        "Cover the whole surface with warm light ochres and greys, wet into wet.",
        "Pull cooler blue-greys in from the top left for rain, blending as you go.",
@@ -193,7 +193,7 @@ const PAINTINGS = [
        "Block the sky in light blue and the clouds in white with blue outlines.",
        "Paint the hills in violet-blue and the trees in greens.",
        "Paint the cypress tall and dark with curling strokes.",
-       "Fill the wheat with yellow and ochre strokes that sway in one direction.",
+       "Fill the wheat with cadmium yellow and wheat-gold strokes that sway in one direction.",
        "Add a few red dots for poppies."],
      mixes: [["Wheat gold", "Cadmium yellow, a touch of burnt umber, white", "#d9b54a"],
        ["Sky blue", "Cerulean and white", "#8fb3d3"],

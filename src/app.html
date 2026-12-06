@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",s
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1360px;margin:0 auto}
 h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(26px,3vw,36px)}h2{font-size:clamp(22px,2.4vw,28px)}h3{font-size:17px;font-family:"Work Sans",sans-serif;font-weight:600}
-.sub{color:var(--mute);margin:8px 0 0;max-width:70ch}
+.sub{color:var(--mute);margin:8px 0 0;max-width:70ch}.sub b{color:var(--ink)}.about{max-width:70ch;margin:8px 0 0;font-size:14px}.about summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}.about ol{margin:6px 0;padding-left:20px;display:grid;gap:4px}
 
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
@@ -73,8 +73,8 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
 .sw[aria-pressed=true]{background:none;color:var(--ink);outline:2px solid var(--acc);border-radius:4px}
 .guide{display:grid;gap:14px}
 .guide ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
-.paints{display:flex;flex-wrap:wrap;gap:6px}
-.paint{display:inline-flex;gap:6px;align-items:center;background:var(--chip);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px}
+.paints{display:flex;flex-wrap:wrap;gap:6px}.paint small{display:block;flex-basis:100%;font-size:11px;color:var(--mute);margin-left:18px}.pd{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}.pd i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.paint{display:inline-flex;flex-wrap:wrap;gap:0 6px;align-items:center;background:var(--chip);border-radius:14px;padding:4px 10px 4px 4px;font-size:13px}
 .paint i{width:18px;height:18px;border-radius:50%;border:1px solid #0003}
 .mix{display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
 .mix .c{width:34px;height:34px;border-radius:4px;border:1px solid #0002}
@@ -105,7 +105,12 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
 <body>
 <main class="band">
   <h1>Learn to paint by looking</h1>
-  <p class="sub">Pick a painting, follow the Start here steps, then explore each lens. Or upload any painting you want to learn from.</p>
+  <p class="sub"><b>A painting tutor for new painters.</b> This is not colour by numbers. It helps you understand the fundamentals of the process, such as value, colour, edges, composition and light, by studying how master painters used them, and then helps you improve your own paintings.</p>
+  <details class="about"><summary>How this tutor helps you</summary>
+   <ol><li><b>Study.</b> Pick a painting and look through the lenses: value, notan, palette, temperature, edges, brushwork, depth and more. Each one shows a single fundamental on the painting itself.</li>
+   <li><b>Practise the process.</b> Follow Start here: choose your paints, make a value scale, block in the big shapes, mix each colour, then refine edges. You learn the order a painter works in, not a set of shapes to fill.</li>
+   <li><b>Improve your own work.</b> Upload your painting to Critique my painting for a check on values, focal point, colour harmony and edges, with tips and artists to study.</li></ol>
+   <p class="note">Copying a master study by study is how painters have always learned. The goal is to understand why a painting works, so you can make your own.</p></details>
   <div class="layout">
   <nav class="side" aria-label="Paintings">
     <form id="sf" class="sf" role="search"><label for="sq" class="sl">Search any artist</label><div class="sr"><input id="sq" type="search" placeholder="e.g. Vermeer" autocomplete="off"><button class="pri" type="submit">Find</button></div></form>
@@ -350,7 +355,7 @@ function renderCore(){
    case'k':{if(S.swatch>=0){for(let p=0,i=0;p<L.length;p++,i+=4){if(A.lbl[p]===S.swatch){o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2]}else{const g=grayOf(L[p])*.35;o[i]=o[i+1]=o[i+2]=g}o[i+3]=255}}else colourFill();bx.putImageData(img,0,0);
      const info=palInfo();
      ctl=`<div class="pstrip">${A.pal.map(c=>`<button data-sw="${c.k}" aria-pressed="${S.swatch===c.k}" title="${Math.round(c.pct*100)}%" style="flex:${Math.max(2,c.pct*100)};background:${rgbHex(c.rgb)}"></button>`).join('')}</div><p class="note">The bar shows each colour at its share of the picture. Tap a colour to see where it is used.</p>`;
-     facts='<h3>Palette</h3><div class="pal">'+A.pal.map((c,i)=>{const f=info[i];return`<button class="pc" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span><b>${Math.round(c.pct*100)}% · value ${f.step} · ${f.temp}</b><br>Likely pigments: ${esc(f.pig)}<br><span class="note">Mix: ${esc(f.mix)}</span></span></button>`}).join('')+'</div><p class="note">Pigments are a best guess from the colour on screen and this artist\'s palette; reproductions shift colour.</p>';break}
+     facts='<h3>Palette</h3><div class="pal">'+A.pal.map((c,i)=>{const f=info[i];return`<button class="pc" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span><b>${Math.round(c.pct*100)}% · value ${f.step} · ${f.temp}</b><br>Likely pigments: ${esc(f.pig)}<br><span class="note">${f.recipe?'Recipe “'+esc(f.recipe)+'”: ':'Mix: '}${esc(f.mix)}</span></span></button>`}).join('')+'</div><p class="note">Pigments come only from this painting\'s paint list. Where a colour is close to one of the painting\'s named mixes, that recipe is shown. Reproductions shift colour, so treat these as starting points.</p>';break}
    case'w':{const m=S.tmode;for(let p=0,i=0;p<L.length;p++,i+=4){const t=A.T[p],g=grayOf(L[p])*.8;let r=g,gg=g,b=g;
        if(t>8&&m!=='cool'){const k=Math.min(1,(t-8)/35)*.9;r=g+(255-g)*k;gg=g+(150-g)*k;b=g*(1-k)+30*k}
        else if(t<-8&&m!=='warm'){const k=Math.min(1,(-t-8)/30)*.9;r=g*(1-k)+40*k;gg=g*(1-k)+120*k;b=g+(255-g)*k}
@@ -416,20 +421,28 @@ function renderCore(){
 }
 
 // ---------- Paint it guide + mixing helper ----------
-function guideFor(){const p=cur();if(p.G)return{...p.G,paints:ARTISTS[p.a].paints,pig:ARTISTS[p.a].pig,note:ARTISTS[p.a].note};
-  const g=p.claude&&p.claude.guide;if(g)return{size:g.size,ground:g.ground,steps:g.steps||[],mixes:(g.mixes||[]).filter(m=>/^#[0-9a-f]{6}$/i.test(m[2]||'')),paints:g.paints||[],pig:Object.keys(PIGMENTS)};
+// Which tube paints a written recipe uses. Paint lists are built from these, so every listed paint is used in a mix and every mix paint is listed.
+const PIG_RX=[['cadYL',/cadmium yellow light/],['cadY',/cadmium yellow(?! light)/],['cadO',/cadmium orange/],['cadR',/cadmium red/],['aliz',/alizarin/],['ochre',/yellow ochre|\bochre/],['rSienna',/raw sienna/],['bSienna',/burnt sienna/],['lightRed',/light red/],['bUmber',/burnt umber/],['rUmber',/raw umber/],['ultra',/ultramarine/],['cobalt',/cobalt/],['cerulean',/cerulean/],['viridian',/viridian/],['white',/\bwhite\b/]];
+function mixPigs(recipe){const t=(recipe||'').toLowerCase();return PIG_RX.filter(([k,rx])=>PIGMENTS[k]&&rx.test(t)).map(([k])=>k)}
+function paintsFromMixes(mixes,a){const art=ARTISTS[a]||{pig:[],paints:[]},used=new Set();mixes.forEach(m=>mixPigs(m[1]).forEach(k=>used.add(k)));
+  const order=art.pig.concat(Object.keys(PIGMENTS)).filter((k,i,arr)=>arr.indexOf(k)===i),pig=order.filter(k=>used.has(k));
+  return{pig,paints:pig.map(k=>{const i=art.pig.indexOf(k);return i>=0?art.paints[i]:PIGMENTS[k][0]})}}
+function guideFor(){const p=cur();if(p.G){const u=paintsFromMixes(p.G.mixes,p.a);return{...p.G,paints:u.paints,pig:u.pig,note:ARTISTS[p.a].note}}
+  const g=p.claude&&p.claude.guide;if(g)return{size:g.size,ground:g.ground,steps:g.steps||[],mixes:(g.mixes||[]).filter(m=>/^#[0-9a-f]{6}$/i.test(m[2]||'')),paints:g.paints||[],pig:(()=>{const u=paintsFromMixes((g.mixes||[]),'');return u.pig.length>2?u.pig:Object.keys(PIGMENTS)})()};
   return{size:'Start small, about 30 × 40 cm, so you can finish a full study in one or two sittings.',ground:'Tone the surface with a thin wash close to the picture’s middle value.',
    steps:['Draw the big shapes only, using the composition lens as a guide.','Paint a 3-value block-in: darks first, then middles, then lights.','Match the main colours from the palette lens, biggest areas first.','Soften or sharpen edges to match the edge lens.','Add the brightest lights and accents last.'],mixes:[],paints:Object.values(PIGMENTS).map(p=>p[0]),pig:Object.keys(PIGMENTS)}}
 function nearestCluster(hex){const A=S.A,l=lab(...hexRgb(hex));let b=A.pal[0],bd=1e9;for(const c of A.pal){const dd=dE(l,c.lab);if(dd<bd){bd=dd;b=c}}return b}
+const pdots=m=>`<span class="pd">${mixPigs(m[1]).map(k=>`<i title="${esc(PIGMENTS[k][0])}" style="background:${PIGMENTS[k][1]}"></i>`).join('')}</span>`;
+const usedIn=(g,n)=>{const k=g.pig[g.paints.indexOf(n)];const ms=k?g.mixes.filter(m=>mixPigs(m[1]).includes(k)).map(m=>m[0]):[];return ms.length?'Used in: '+ms.join(', '):''};
 function guideHtml(){const g=guideFor(),pp=g.paints||[];
   const pigDot=n=>{const e=Object.values(PIGMENTS).find(p=>n.toLowerCase().startsWith(p[0].toLowerCase()));return e?`<i style="background:${e[1]}"></i>`:'<i></i>'};
   return`<div class="guide">
    <div><h3>Size and where to start</h3><p class="note" style="font-size:15px;color:inherit"></p></div>
    <div><h3>Surface</h3><p class="note" style="font-size:15px;color:inherit"></p></div>
-   <div><h3>Paints</h3><div class="paints">${pp.map(n=>`<span class="paint">${pigDot(n)}${esc(n)}</span>`).join('')}</div>${g.note?`<p class="note" style="margin-top:6px">${esc(g.note)}</p>`:''}
+   <div><h3>Paints</h3><div class="paints">${pp.map(n=>`<span class="paint" title="${esc(usedIn(g,n))}">${pigDot(n)}${esc(n)}<small>${esc(usedIn(g,n))}</small></span>`).join('')}</div>${g.note?`<p class="note" style="margin-top:6px">${esc(g.note)}</p>`:''}
     <p class="note" style="margin-top:6px">Brushes: a 1 in flat for big areas, a no. 8 filbert for shapes, a no. 2 round for details, and a palette knife.</p></div>
    <div><h3>Steps</h3><ol>${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
-   ${g.mixes.length?`<div><h3>Colour mixes</h3><p class="note">Left: target mix. Right: the closest colour measured in the painting.</p>${g.mixes.map((m,i)=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b><br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')}</div>`:''}
+   ${g.mixes.length?`<div><h3>Colour mixes</h3><p class="note">Left: target mix. Right: the closest colour measured in the painting.</p>${g.mixes.map((m,i)=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b> ${pdots(m)}<br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')}</div>`:''}
    <div><h3>Mix any colour you see</h3><div class="picker" id="pk"><span class="c" id="pkc" style="background:var(--line)"></span><span id="pkt">Tap the painting to pick a colour and get a starting mix from this palette.</span></div></div></div>`}
 function bindGuide(){const g=guideFor(),ps=$('ctl').querySelectorAll('.guide > div > p.note');ps[0].textContent=g.size||'';ps[1].textContent=g.ground||'';
   if(S.swatch>=0){const A=S.A,img=bx.createImageData(A.w,A.h),o=img.data;for(let p=0,i=0;p<A.L.length;p++,i+=4){if(A.lbl[p]===S.swatch){o[i]=A.d[i];o[i+1]=A.d[i+1];o[i+2]=A.d[i+2]}else{const v=grayOf(A.L[p])*.35;o[i]=o[i+1]=o[i+2]=v}o[i+3]=255}bx.putImageData(img,0,0)}
@@ -444,7 +457,11 @@ function mixAdvice(rgb){const g=guideFor(),keys=(g.pig||Object.keys(PIGMENTS)).f
   let s=best.i===best.j||r===1?nm(best.i):`${ratio}${nm(best.i)} with ${r===.5?'':r>.5?'1 part ':r===.33?'2 parts ':'3 parts '}${nm(best.j)}`;
   const wt=best.w===0?'no white':best.w<.25?'a touch of white':best.w<.5?'some white':best.w<.8?'plenty of white':'mostly white, tinted with the colour';
   return{text:`${s}, ${wt}.`,hex:rgbHex(best.m.map(toByte)),e:best.e,pigs:(best.i===best.j||r===1?[nm(best.i)]:[nm(best.i),nm(best.j)]).concat(best.w>0?['Titanium white']:[])}}
-function palInfo(){const A=S.A,key=(cur()||{}).id;if(A._pi&&A._pk===key)return A._pi;A._pk=key;A._pi=A.pal.map(c=>{const m=mixAdvice(c.rgb.map(Math.round)),t=c.lab[2]+.5*c.lab[1];return{step:Math.min(9,Math.floor(c.lab[0]/100*9)+1),temp:t>8?'warm':t<-8?'cool':'neutral',pig:m.pigs.join(', '),mix:m.text}});return A._pi}
+// For a measured colour: use the painting's own named recipe when one is close, otherwise compute a mix from the same paint list.
+function colourAdvice(rgb){const g=guideFor(),tl=lab(...rgb);let best=null,be=1e9;for(const m of g.mixes){const e=dE(tl,lab(...hexRgb(m[2])));if(e<be){be=e;best=m}}
+  if(best&&be<16){const ks=mixPigs(best[1]);return{recipe:best[0],text:best[1]+'.',pigs:ks.map(k=>g.paints[g.pig.indexOf(k)]||PIGMENTS[k][0]),e:be}}
+  const a=mixAdvice(rgb);return{recipe:'',text:a.text,pigs:a.pigs,e:a.e}}
+function palInfo(){const A=S.A,key=(cur()||{}).id;if(A._pi&&A._pk===key)return A._pi;A._pk=key;A._pi=A.pal.map(c=>{const m=colourAdvice(c.rgb.map(Math.round)),t=c.lab[2]+.5*c.lab[1];return{step:Math.min(9,Math.floor(c.lab[0]/100*9)+1),temp:t>8?'warm':t<-8?'cool':'neutral',pig:m.pigs.join(', '),mix:m.text,recipe:m.recipe}});return A._pi}
 function showPick(pk){const{rgb,L}=pk,a=mixAdvice(rgb),step=Math.min(9,Math.floor(L/100*9)+1);
   const c=$('pkc'),t=$('pkt');if(!c)return;c.style.background=rgbHex(rgb);
   t.innerHTML=`<b>Value ${step} of 9.</b> Try: ${esc(a.text)} <span class="note">${a.e>14?'This palette can only get close; adjust by eye.':'A starting point; adjust by eye, since real paints mix differently on screen.'}</span>`}
@@ -452,14 +469,14 @@ function showPick(pk){const{rgb,L}=pk,a=mixAdvice(rgb),step=Math.min(9,Math.floo
 // ---------- Start here: guided walkthrough ----------
 function shares(n){const c=new Array(n).fill(0),L=S.A.L;for(let p=0;p<L.length;p+=2)c[Math.min(n-1,Math.floor(L[p]/100*n))]++;const t=c.reduce((a,b)=>a+b,0)||1;return c.map(v=>Math.round(v/t*100))}
 function paintsHtml(g){const pig=n=>{const e=Object.values(PIGMENTS).find(p=>n.toLowerCase().startsWith(p[0].toLowerCase()));return e?`<i style="background:${e[1]}"></i>`:'<i></i>'};
-  return`<div class="paints">${(g.paints||[]).map(n=>`<span class="paint">${pig(n)}${esc(n)}</span>`).join('')}</div>${g.note?`<p class="note">${esc(g.note)}</p>`:''}`}
-function mixesHtml(g){if(!g.mixes.length)return'';return g.mixes.map(m=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b><br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')}
+  return`<div class="paints">${(g.paints||[]).map(n=>`<span class="paint" title="${esc(usedIn(g,n))}">${pig(n)}${esc(n)}<small>${esc(usedIn(g,n))}</small></span>`).join('')}</div>${g.note?`<p class="note">${esc(g.note)}</p>`:''}`}
+function mixesHtml(g){if(!g.mixes.length)return'';return g.mixes.map(m=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b> ${pdots(m)}<br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')}
 function darkestMix(g){let b=null,bl=1e9;for(const m of g.mixes){const l=lab(...hexRgb(m[2]))[0];if(l<bl){bl=l;b=m}}return b?b[1].toLowerCase():'ultramarine blue and burnt umber'}
 const STEPS=[
  {t:'Gather your colours',lens:'k',set(){S.kmode='colour'},body(){const g=guideFor();
    return`<p>You need these tube colours. Lay them out around the edge of your palette in the same order every time, light to dark, with a generous pile of white.</p>${paintsHtml(g)}
    <h3>The main colours in this painting</h3><p class="note">Each comes with a starting mix from the paints above. Tap one to see where it is used.</p>`+
-   S.A.pal.map(c=>{const a=mixAdvice(c.rgb.map(Math.round));return`<button class="sw2" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span><b>${Math.round(c.pct*100)}% of the picture.</b> ${esc(a.text)}</span></button>`}).join('')}},
+   S.A.pal.map(c=>{const a=colourAdvice(c.rgb.map(Math.round));return`<button class="sw2" data-sw="${c.k}" aria-pressed="${S.swatch===c.k}"><span class="c" style="background:${rgbHex(c.rgb)}"></span><span><b>${Math.round(c.pct*100)}% of the picture.</b> ${a.recipe?esc(a.recipe)+': ':''}${esc(a.text)}</span></button>`}).join('')}},
  {t:'Make a value scale',lens:'v',set(){S.vmode='bands';S.n=9;S.split=100},body(){const g=guideFor();
    return`<p>Before you paint the picture, paint a value scale: nine squares in a row, from pure white (9) down to your darkest mix (1), each an even step darker than the last. Use only white and your darkest mix: ${esc(darkestMix(g))}.</p>
    <div class="scale">${Array.from({length:9},(_,i)=>{const v=grayOf((i+.5)*100/9);return`<span style="background:rgb(${v},${v},${v});color:${v>128?'#000':'#fff'}">${i+1}</span>`}).join('')}</div>

@@ -1,6 +1,12 @@
 # Art Teacher: learn to paint by looking
 
-A working prototype of a painting tutor. Pick a painting by Turner, Monet, Van Gogh or Constable, study it through fifteen lenses a fine art teacher uses, then follow a step-by-step guide to paint your own version.
+A painting tutor for new painters. It is not colour by numbers. It helps you understand the fundamentals of the painting process, such as value, colour, edges, composition and light, by studying how master painters used them, and then helps you improve your own paintings.
+
+How it works:
+
+1. **Study.** Pick a painting by Turner, Monet, Van Gogh, Constable or any artist you search for, and look at it through lenses that each show one fundamental on the painting itself.
+2. **Practise the process.** Follow the Start here steps the way a teacher would walk you through a master study: choose your paints, make a value scale, block in big shapes, mix each colour, refine edges.
+3. **Improve your own work.** Upload your own painting for a critique of values, focal point, colour harmony and edges, with tips and named artists to study.
 
 ## Run it
 
@@ -41,7 +47,7 @@ Every artist search is saved in your browser, so searching the same artist again
 - Lenses: Start here, Overview, Composition, Focal point and eye path, Value, Notan, Palette, Colour temperature, Light and shadow, Edges, Brushwork, Depth, Mood, Technique, History, Paint it
 - Analysis views: hard/soft/lost edge overlay; warm/cool temperature map; palette extraction with likely pigment and mixing hint; brushwork close-ups and stroke direction; focal points with numbered eye-path arrows; notan (2 or 3 tones); perspective and depth (estimated horizon, vanishing point, atmospheric fading); historical context (movement, period and why it was painted that way)
 - Visual tools: thirds, golden-section and diagonal grids; visual weight map and focal points; 3/5/7/9 value steps and notan with a colour/value split slider; main palette with tap-to-locate; warm/cool and intensity maps; highlight and shadow maps; edge map; 3x loupe and texture map
-- Paint it guide per painting: canvas size and whether to start small, surface toning, paint list, ordered steps, region colour mixes, and a tap-to-mix helper
+- Paint it guide per painting: canvas size and whether to start small, surface toning, paint list, ordered steps, region colour mixes, and a tap-to-mix helper. The paint list is built from the painting's colour mixes, so every listed paint is used in at least one mix (each paint shows which mixes use it), and the palette lens suggests pigments only from that list, quoting the painting's own recipe when a colour is close to one.
 - Upload any painting to get the measured lessons. Artist identification and full written lessons for uploads use Claude, which works when the page runs on claude.ai. Outside claude.ai the measured lessons still work.
 
 ## Image credits

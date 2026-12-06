@@ -37,7 +37,7 @@ To add or edit a painting, change `src/data.js`, then run `python3 tools/build.p
 
 ### Updating the artist library
 
-Every artist search is saved in your browser, so searching the same artist again needs no internet lookup. To share those saved artists with everyone, press "Export library (artists.json)" under the search box, replace `artists.json` in the repo with the downloaded file, and run `python3 tools/build.py` (this bakes it into `index.html`; on GitHub Pages the app also reads `artists.json` directly). The library ships with Vermeer, Turner, Monet, Van Gogh and Constable, 30 paintings each.
+Every artist search is saved in your browser, so searching the same artist again needs no internet lookup. To add artists for everyone, edit `artists.json` and run `python3 tools/build.py` (this bakes it into `index.html`; on GitHub Pages the app also reads `artists.json` directly). The library ships with Vermeer, Turner, Monet, Van Gogh and Constable, 30 paintings each.
 
 ## Features
 

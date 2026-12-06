@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painting Tutor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a museum study room with a patient teacher beside you; calm, exact, encouraging.
    IDEA: the gallery wall and the teacher's notebook: the painting hangs large, the lessons sit beside it like a sketchbook page.
    PICTURE: the painting itself, with live overlays (grids, value maps, light, palette, edges, loupe) drawn on it.
    COLOUR and TYPE: gallery-wall green ground, paper-white panel, one vermilion accent from Turner's sunsets; Spectral 700 headings + Work Sans.
    LAYOUT: picker strip on top, painting left (sticky on wide screens), lesson panel right; stacks title, painting, lesson below 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#dfe6e0,#121815);--panel:light-dark(#fbfbf7,#1c2420);--ink:light-dark(#1a1f1c,#ecefe9);--mute:light-dark(#56605a,#a3ada6);--acc:light-dark(#c2412a,#ff8a6b);--line:light-dark(#c9d1ca,#34403a);--chip:light-dark(#eef2ee,#25302b)}
+:root{color-scheme:light dark;--bg:light-dark(#eceeef,#14171c);--panel:light-dark(#ffffff,#1d2229);--ink:light-dark(#1b2230,#e9ecf0);--mute:light-dark(#566070,#a6afbb);--acc:light-dark(#2c46a8,#9db0ff);--acc-ink:light-dark(#ffffff,#10152a);--line:light-dark(#d6dae0,#323944);--chip:light-dark(#f2f4f7,#262c35);--wall:light-dark(#76797d,#3a3e44);--sel:light-dark(#e6ebfa,#26305a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
@@ -100,27 +100,124 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
 .files input{position:absolute;opacity:0;width:1px;height:1px}
 .drop{outline:3px dashed var(--acc);outline-offset:-6px}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+
+/* ---- Redesign: a quiet study room. Neutral grey surround (painters judge value against grey),
+   white paper for the lessons, one ultramarine accent taken from the paint box. ---- */
+body{font:16px/1.55 "Public Sans",system-ui,-apple-system,sans-serif;background:var(--bg)}
+h1,h2,.stt{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.005em}
+h3{font-family:"Public Sans",system-ui,sans-serif}
+.top{max-width:1440px;margin:0 auto;padding:20px max(3vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:start}
+.brand h1{font-size:clamp(28px,2.6vw,34px);line-height:1.1}
+.tagline{margin:4px 0 0;color:var(--mute);max-width:68ch;font-size:15.5px}
+.about{position:relative}
+.about summary{list-style:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:600;font-size:15px;color:var(--ink)}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.about[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.about summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.aboutbody{position:absolute;right:0;top:52px;z-index:5;width:min(560px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 18px 40px -18px #1b223066;font-size:15px}
+.aboutbody ol{margin:0 0 10px;padding-left:1.2em;display:grid;gap:8px}
+.band{max-width:1440px;padding:18px max(3vw,16px) 40px}
+.layout{grid-template-columns:248px minmax(0,1fr);gap:24px;margin-top:0}
+button,.btn{border-radius:8px;font-size:15px}
+button:hover{border-color:var(--mute)}
+button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.pri,button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+button:focus-visible,a:focus-visible,summary:focus-visible,.act:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* sidebar */
+.side{gap:18px;top:16px;max-height:calc(100vh - 32px);padding:2px 8px 8px 2px;scrollbar-width:thin}
+.sf{gap:6px}.sl{font-size:14px;font-weight:600}
+.sr{gap:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.sr:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.sr input{border:0;border-radius:0;background:transparent;padding:0 12px;outline:none}
+.sr input:focus-visible{outline:none}
+.sr button{border:0;border-radius:0;padding:0 14px}
+.grp{gap:4px}.grp h3{font-size:13px;font-weight:600;color:var(--mute);margin:2px 0 2px 2px}
+.lists{gap:18px}
+.card{grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;padding:6px;border:1px solid transparent;border-radius:10px;background:transparent;min-height:64px}
+.card:hover{background:var(--panel);border-color:var(--line)}
+.card .th{width:52px;height:52px;border-radius:6px;background-color:var(--chip);box-shadow:inset 0 0 0 1px #0000001a}
+.card .ct{display:grid;gap:1px}.card b{font-size:14px;font-weight:600;line-height:1.3}.card small{font-size:13px}
+.card[aria-pressed=true]{background:var(--sel);color:var(--ink);border:1px solid var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.act{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;padding:6px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;position:relative;background:var(--panel)}
+.act:hover{border-color:var(--acc)}
+.act input{position:absolute;opacity:0;width:1px;height:1px}
+.act .ai{width:52px;height:52px;border-radius:6px;background:var(--chip);display:grid;place-items:center;font-size:22px;color:var(--acc);font-weight:600}
+.act .ct{display:grid;gap:1px}.act b{font-size:14px;font-weight:600;line-height:1.3}.act small{font-size:13px;color:var(--mute)}
+.libd summary{cursor:pointer;font-size:14px;font-weight:600;min-height:36px;display:flex;align-items:center}
+.libd ul{list-style:none;margin:4px 0 0;padding:0;display:grid}
+.libd .lnk{font-size:14px;min-height:34px;text-align:left;text-decoration:none;color:var(--ink);padding:0 6px;border-radius:6px;width:100%}
+.libd .lnk:hover{background:var(--panel);text-decoration:underline}
+.lnk{color:var(--acc)}
+#sres h3{font-family:Newsreader,Georgia,serif;font-size:18px;color:var(--ink);font-weight:600}
+/* painting on a neutral grey wall, with a museum label */
+.main{grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:24px}
+@media(min-width:901px){.left{top:16px}}
+.wall{background:var(--wall);border-radius:14px;padding:clamp(14px,2.2vw,28px)}
+.stage{border-radius:2px;box-shadow:0 2px 4px #0003,0 18px 36px -16px #0008}
+.placard{margin-top:14px;padding:0 4px;display:grid;gap:2px;max-width:70ch}
+.placard h2{font-size:clamp(22px,2vw,28px);font-style:italic;line-height:1.15}
+.placard .meta{margin:0;font-size:15px;color:var(--ink)}
+.placard .credit{margin-top:4px}
+/* lesson panel */
+.panel{border-radius:14px;border:1px solid var(--line);padding:clamp(18px,2vw,26px);gap:18px}
+.ph{font-size:22px}
+.lenses{flex-wrap:wrap;overflow:visible;gap:6px;padding:0}
+.lenses button{min-height:36px;font-size:14px;padding:0 12px;border-radius:999px;background:var(--chip);border-color:transparent}
+.lenses button:hover{border-color:var(--line)}
+.lenses button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.lenses button.start{background:var(--sel);color:var(--acc);font-weight:600}
+.lenses button.start[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.teach{font-size:17px;line-height:1.65;max-width:62ch}
+.stepper{background:var(--chip);border-radius:12px;padding:18px}
+.prog i.d{background:var(--acc)}.prog i.c{background:var(--ink)}
+.stt{font-size:22px}
+.path button[aria-pressed=true]{background:var(--sel);color:var(--acc);font-weight:600}
+.note{font-size:13.5px}
+.mix{padding:10px 0}.mix .c{border-radius:6px}
+.paint{background:var(--chip);border-radius:10px;padding:6px 10px 6px 6px}
+.facts{border-top:1px solid var(--line);padding-top:16px}
+.crops figcaption{background:var(--acc)}
+.fact .bar i,.sw .bar i,.band6 .bar i,.dots i.on{background:var(--acc)}
+/* phones and tablets */
+@media(max-width:1000px){
+ .top{grid-template-columns:1fr}.about{justify-self:start}.aboutbody{left:0;right:auto}
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .side{position:static;max-height:none;padding:0}
+ .lists{display:flex;overflow-x:auto;gap:8px;padding-bottom:8px;scroll-snap-type:x proximity}
+ .lists .grp{display:contents}.lists .grp h3{display:none}
+ .card,.act{flex:none;width:210px;scroll-snap-align:start;background:var(--panel);border-color:var(--line)}
+ .an{display:inline}
+}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.wall{border-radius:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.stage{min-height:0;background:transparent}.stage:has(.empty:not([hidden])){min-height:260px;background:#1b1f24}
+#whoBox:empty,#ctl:empty,#facts:empty,#teach:empty{display:none}
 </style>
 </head>
 <body>
-<main class="band">
-  <h1>Learn to paint by looking</h1>
-  <p class="sub"><b>A painting tutor for new painters.</b> This is not colour by numbers. It helps you understand the fundamentals of the process, such as value, colour, edges, composition and light, by studying how master painters used them, and then helps you improve your own paintings.</p>
-  <details class="about"><summary>How this tutor helps you</summary>
-   <ol><li><b>Study.</b> Pick a painting and look through the lenses: value, notan, palette, temperature, edges, brushwork, depth and more. Each one shows a single fundamental on the painting itself.</li>
+<header class="top">
+  <div class="brand">
+    <h1>Painting Tutor</h1>
+    <p class="tagline">Learn the fundamentals of painting from the masters, then use them to improve your own work. A tutor for new painters, not colour by numbers.</p>
+  </div>
+  <details class="about"><summary>How it works</summary>
+   <div class="aboutbody"><ol><li><b>Study.</b> Pick a painting and look through the lessons: value, notan, palette, colour temperature, edges, brushwork, depth and more. Each one shows a single fundamental on the painting itself.</li>
    <li><b>Practise the process.</b> Follow Start here: choose your paints, make a value scale, block in the big shapes, mix each colour, then refine edges. You learn the order a painter works in, not a set of shapes to fill.</li>
-   <li><b>Improve your own work.</b> Upload your painting to Critique my painting for a check on values, focal point, colour harmony and edges, with tips and artists to study.</li></ol>
-   <p class="note">Copying a master study by study is how painters have always learned. The goal is to understand why a painting works, so you can make your own.</p></details>
+   <li><b>Improve your own work.</b> Use Critique my painting for a check on values, focal point, colour harmony and edges, with tips and artists to study.</li></ol>
+   <p class="note">Copying a master, one study at a time, is how painters have always learned. The goal is to understand why a painting works, so you can make your own.</p></div></details>
+</header>
+<main class="band">
   <div class="layout">
-  <nav class="side" aria-label="Paintings">
-    <form id="sf" class="sf" role="search"><label for="sq" class="sl">Search any artist</label><div class="sr"><input id="sq" type="search" placeholder="e.g. Vermeer" autocomplete="off"><button class="pri" type="submit">Find</button></div></form>
+  <nav class="side" aria-label="Choose a painting">
+    <form id="sf" class="sf" role="search"><label for="sq" class="sl">Find paintings by any artist</label><div class="sr"><input id="sq" type="search" placeholder="e.g. Vermeer" autocomplete="off"><button class="pri" type="submit">Search</button></div></form>
     <div id="sres" class="grp"></div>
     <div id="slib" class="grp slib"></div>
     <div id="side" class="lists"></div>
   </nav>
   <div class="main">
     <div class="left">
-      <div class="stage" id="stage">
+      <div class="wall"><div class="stage" id="stage" role="img" aria-label="The selected painting">
         <canvas id="base" width="960" height="600"></canvas>
         <canvas id="top"></canvas>
         <canvas id="ov"></canvas>
@@ -129,18 +226,18 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
         <span class="tag" style="right:10px" id="tagR">Colour</span>
         <div class="probe" id="probe"></div>
         <div class="empty" id="empty" hidden></div>
-      </div>
-      <p class="credit" id="credit"></p>
+      </div></div>
+      <div class="placard"><h2 id="ttl"></h2><p class="meta" id="meta"></p><p class="credit" id="credit"></p></div>
     </div>
 
-    <aside class="panel">
-      <div><h2 id="ttl"></h2><div class="meta" id="meta"></div></div>
+    <section class="panel" aria-labelledby="lessonsH">
       <div id="whoBox"></div>
-      <div class="lenses" id="lenses" role="tablist"></div>
+      <h2 class="ph" id="lessonsH">Lessons</h2>
+      <div class="lenses" id="lenses" role="group" aria-label="Choose a lesson"></div>
       <p class="teach" id="teach"></p>
       <div class="ctl" id="ctl"></div>
       <div class="facts" id="facts"></div>
-    </aside>
+    </section>
   </div>
   </div>
 </main>
@@ -468,7 +565,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const base=$('base'),top=$('top'),ov=$('ov'),stage=$('stage');
 const bx=base.getContext('2d'),tx=top.getContext('2d'),ox=ov.getContext('2d');
 const src=document.createElement('canvas'),sx=src.getContext('2d',{willReadFrequently:true});
-const S={artist:'turner',pid:'temeraire',lens:'s',step:0,only:-1,tmode:'map',eh:true,es:true,el:true,bmode:'strokes',nb:4,ntones:2,gap:24,ovDraw:null,cq:-1,found:[],pool:[],vmode:'bands',n:3,thresh:50,split:50,grid:'thirds',heat:true,kmode:'colour',swatch:-1,emode:'over',ethr:30,tex:false,pick:null,A:null,up:null,claude:null,busy:false};
+const S={mw:-1,artist:'turner',pid:'temeraire',lens:'s',step:0,only:-1,tmode:'map',eh:true,es:true,el:true,bmode:'strokes',nb:4,ntones:2,gap:24,ovDraw:null,cq:-1,found:[],pool:[],vmode:'bands',n:3,thresh:50,split:50,grid:'thirds',heat:true,kmode:'colour',swatch:-1,emode:'over',ethr:30,tex:false,pick:null,A:null,up:null,claude:null,busy:false};
 const imgCache={};let CAP={sample:null,assets:null,db:null};
 try{const s=JSON.parse(localStorage.getItem('pt')||'{}');if(s.pid&&PAINTINGS.find(p=>p.id===s.pid)){S.pid=s.pid;S.artist=PAINTINGS.find(p=>p.id===s.pid).a}if(s.lens)S.lens=s.lens}catch(e){}
 const save=()=>{try{localStorage.setItem('pt',JSON.stringify({pid:S.pid==='upload'?'temeraire':S.pid,lens:S.lens}))}catch(e){}};
@@ -553,7 +650,7 @@ function setImage(img){
 }
 const loadImg=(url,cors)=>new Promise((res,rej)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=url});
 async function openPainting(p){
-  S.A=null;S.swatch=-1;S.pick=null;showEmpty(null);render();
+  S.A=null;S.swatch=-1;S.mw=-1;S.pick=null;showEmpty(null);render();
   if(imgCache[p.id]){setImage(imgCache[p.id]);return}
   if(p.id!=='upload'&&CAP.db){try{const r=await CAP.db.doc('images/'+p.id).get();const id=r&&(r.data?r.data():r)?.asset;if(id){const i=await loadImg('/_blob/'+id,false);imgCache[p.id]=i;if(S.pid===p.id)setImage(i);return}}catch(e){}}
   try{const i=await loadImg(p.img,true).catch(()=>p.alt?loadImg(p.alt,true):Promise.reject());imgCache[p.id]=i;if(S.pid===p.id)setImage(i)}
@@ -575,18 +672,18 @@ async function attach(p,f){
 const cur=()=>S.pid==='upload'?S.up:(PAINTINGS.find(p=>p.id===S.pid)||S.found.find(p=>p.id===S.pid));
 function renderPicker(){renderCards()}
 function renderCards(){
-  const th=p=>imgCache[p.id]?`style="background-image:url('${imgCache[p.id].src}')"`:'';
-  renderFound();const card=p=>`<button class="card" data-p="${p.id}" aria-pressed="${S.pid===p.id}"><span class="th" ${th(p)}>${imgCache[p.id]?'':esc(p.year)}</span><b>${esc(p.title)}</b><small>${esc(p.year)}<span class="an">${p.a?' · '+ARTISTS[p.a].name.split(' ').pop():''}</span></small></button>`;
+  const th=p=>{const u=imgCache[p.id]?imgCache[p.id].src:p.img;return u?`style="background-image:url('${esc(u)}')"`:''};
+  renderFound();const card=p=>`<button class="card" data-p="${p.id}" aria-pressed="${S.pid===p.id}"><span class="th" ${th(p)} aria-hidden="true"></span><span class="ct"><b>${esc(p.title)}</b><small>${esc(p.year)}<span class="an">${p.a?', '+ARTISTS[p.a].name.split(' ').pop():''}</span></small></span></button>`;
   $('side').innerHTML=Object.entries(ARTISTS).map(([k,a])=>`<div class="grp"><h3>${a.name}</h3>${PAINTINGS.filter(p=>p.a===k).map(card).join('')}</div>`).join('')+
-   `<div class="grp"><h3>Your painting</h3>${S.up?card({id:'upload',title:S.up.title,year:'Upload'}):''}<label class="card btn up" style="cursor:pointer"><span class="th">+ Upload</span><b>Learn from your own choice</b><small>Claude will try to identify the artist</small><input type="file" accept="image/*" id="upFile" style="position:absolute;opacity:0;width:1px"></label><label class="card btn up crit-up" style="cursor:pointer"><span class="th">+ Critique</span><b>Critique my painting</b><small>Get scores, tips and artists to study</small><input type="file" accept="image/*" id="critFile" style="position:absolute;opacity:0;width:1px"></label></div>`;
+   `<div class="grp own"><h3>Your own painting</h3>${S.up?card({id:'upload',title:S.up.title,year:'Upload'}):''}<label class="act"><span class="ai" aria-hidden="true">+</span><span class="ct"><b>Study a painting you choose</b><small>Upload an image; Claude tries to name the artist</small></span><input type="file" accept="image/*" id="upFile"></label><label class="act"><span class="ai" aria-hidden="true">✓</span><span class="ct"><b>Critique my painting</b><small>Scores, tips and artists to study</small></span><input type="file" accept="image/*" id="critFile"></label></div>`;
   $('upFile').addEventListener('change',e=>upload(e.target.files[0]));$('critFile').addEventListener('change',e=>upload(e.target.files[0],true));
 }
 function renderHead(){
   const p=cur();if(!p)return;
-  $('ttl').textContent=p.title;
-  const c=p.claude;$('meta').textContent=p.critic?'Your painting · critique':p.id==='upload'?(c?`Likely ${c.artist||'unknown artist'} · ${c.style||''}`:'Your upload'):[p.a?ARTISTS[p.a].name:p.artistName,p.year,p.where].filter(Boolean).join(' · ');
+  $('ttl').textContent=p.title;stage.setAttribute('aria-label',`${p.title}${p.a?' by '+ARTISTS[p.a].name:p.artistName?' by '+p.artistName:''}, shown in the ${((LENSES.find(l=>l[0]===S.lens)||[])[1]||'lesson')} view`);
+  const c=p.claude;$('meta').textContent=p.critic?'Your painting · critique':p.id==='upload'?(c?`Likely ${c.artist||'unknown artist'} · ${c.style||''}`:'Your upload'):[p.a?ARTISTS[p.a].name:p.artistName,p.year,p.where].filter(Boolean).join(', ');
   $('credit').innerHTML=p.page?`${p.lic?esc(p.lic)+' image':'Public-domain image'} via <a href="${p.page}" target="_blank" rel="noopener">Wikimedia Commons</a>. Tap or hover to read values; colours shown on screen are a reproduction.`:'Your image stays in this browser.';
-  $('lenses').innerHTML=(p.critic?[['q','Critique']].concat(LENSES):LENSES).map(([k,n])=>`<button role="tab" data-l="${k}" aria-pressed="${S.lens===k}">${n}</button>`).join('');
+  $('lenses').innerHTML=(p.critic?[['q','Critique']].concat(LENSES):LENSES).map(([k,n])=>`<button data-l="${k}" aria-pressed="${S.lens===k}"${k==='s'?' class="start"':''}>${n}</button>`).join('');
   renderWho();
 }
 function renderWho(){
@@ -749,6 +846,20 @@ function guideFor(){const p=cur();if(p.G){const u=paintsFromMixes(p.G.mixes,p.a)
 function nearestCluster(hex){const A=S.A,l=lab(...hexRgb(hex));let b=A.pal[0],bd=1e9;for(const c of A.pal){const dd=dE(l,c.lab);if(dd<bd){bd=dd;b=c}}return b}
 const pdots=m=>`<span class="pd">${mixPigs(m[1]).map(k=>`<i title="${esc(PIGMENTS[k][0])}" style="background:${PIGMENTS[k][1]}"></i>`).join('')}</span>`;
 const usedIn=(g,n)=>{const k=g.pig[g.paints.indexOf(n)];const ms=k?g.mixes.filter(m=>mixPigs(m[1]).includes(k)).map(m=>m[0]):[];return ms.length?'Used in: '+ms.join(', '):''};
+// Where a mix appears: compare the mix colour with every pixel (not just the 8-colour palette), so small accents like a firebox are found too.
+function ensureAB(){const A=S.A;if(A.ab)return;const d=A.d,N=A.L.length,ab=new Float32Array(N*2);for(let p=0,i=0;p<N;p++,i+=4){const l=lab(d[i],d[i+1],d[i+2]);ab[2*p]=l[1];ab[2*p+1]=l[2]}A.ab=ab}
+// Each pixel is given to the mix it is closest to (if reasonably close), so shares add up and small accents keep their own pixels.
+function mixAssign(){const A=S.A,g=guideFor(),key=g.mixes.map(m=>m[2]).join();if(A._ma&&A._mak===key)return A._ma;ensureAB();
+  const T=g.mixes.map(m=>lab(...hexRgb(m[2]))),N=A.L.length,st=2,res=T.map(()=>({r:0,g:0,b:0,n:0,best:1e9,bp:0}));let tot=0;
+  for(let p=0;p<N;p+=st){tot++;const c=[A.L[p],A.ab[2*p],A.ab[2*p+1]];let bi=0,bd=1e9;for(let k=0;k<T.length;k++){const e=mixDist(T[k],c);if(e<res[k].best){res[k].best=e;res[k].bp=p}if(e<bd){bd=e;bi=k}}
+    if(bd<16){const o=res[bi];o.r+=A.d[4*p];o.g+=A.d[4*p+1];o.b+=A.d[4*p+2];o.n++}}
+  A._mak=key;return A._ma=res.map(o=>o.n?{rgb:[o.r/o.n,o.g/o.n,o.b/o.n].map(Math.round),share:o.n/tot,found:true}:{rgb:[A.d[4*o.bp],A.d[4*o.bp+1],A.d[4*o.bp+2]],share:0,found:false})}
+function mixRow(m,i){const r=mixAssign()[i],sh=r.share;
+  const where=!r.found?'Too small, or too darkened by old varnish in this reproduction, to measure. The right swatch is the nearest colour found.':sh<.01?'A small accent: under 1% of the picture.':`About ${Math.round(sh*100)}% of the picture.`;
+  return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target mix"></span><span class="c" style="background:${rgbHex(r.rgb)}" title="Measured in the painting"></span><span><b>${esc(m[0])}</b> ${pdots(m)}<br>${esc(m[1])}<br><small class="note">${where}</small></span><button data-mw="${i}" aria-pressed="${S.mw===i}">Where</button></div>`}
+function drawMixMask(){const A=S.A,g=guideFor();if(!A||!g.mixes[S.mw])return;mixAssign();const T=g.mixes.map(m=>lab(...hexRgb(m[2]))),img=bx.createImageData(A.w,A.h),o=img.data,ok=mixAssign()[S.mw].found;
+  for(let p=0,i=0;p<A.L.length;p++,i+=4){const c=[A.L[p],A.ab[2*p],A.ab[2*p+1]];let bi=0,bd=1e9;for(let k=0;k<T.length;k++){const e=mixDist(T[k],c);if(e<bd){bd=e;bi=k}}
+    if(bi===S.mw&&(bd<16||!ok)){o[i]=A.d[i];o[i+1]=A.d[i+1];o[i+2]=A.d[i+2]}else{const v=grayOf(A.L[p])*.3;o[i]=o[i+1]=o[i+2]=v}o[i+3]=255}bx.putImageData(img,0,0)}
 function guideHtml(){const g=guideFor(),pp=g.paints||[];
   const pigDot=n=>{const e=Object.values(PIGMENTS).find(p=>n.toLowerCase().startsWith(p[0].toLowerCase()));return e?`<i style="background:${e[1]}"></i>`:'<i></i>'};
   return`<div class="guide">
@@ -757,10 +868,11 @@ function guideHtml(){const g=guideFor(),pp=g.paints||[];
    <div><h3>Paints</h3><div class="paints">${pp.map(n=>`<span class="paint" title="${esc(usedIn(g,n))}">${pigDot(n)}${esc(n)}<small>${esc(usedIn(g,n))}</small></span>`).join('')}</div>${g.note?`<p class="note" style="margin-top:6px">${esc(g.note)}</p>`:''}
     <p class="note" style="margin-top:6px">Brushes: a 1 in flat for big areas, a no. 8 filbert for shapes, a no. 2 round for details, and a palette knife.</p></div>
    <div><h3>Steps</h3><ol>${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
-   ${g.mixes.length?`<div><h3>Colour mixes</h3><p class="note">Left: target mix. Right: the closest colour measured in the painting.</p>${g.mixes.map((m,i)=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b> ${pdots(m)}<br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')}${extraHtml(g)}</div>`:''}
+   ${g.mixes.length?`<div><h3>Colour mixes</h3><p class="note">Left: the mix. Right: the matching colour measured in the painting. Where shows every spot that colour appears.</p>${g.mixes.map((m,i)=>mixRow(m,i)).join('')}${extraHtml(g)}</div>`:''}
    <div><h3>Mix any colour you see</h3><div class="picker" id="pk"><span class="c" id="pkc" style="background:var(--line)"></span><span id="pkt">Tap the painting to pick a colour and get a starting mix from this palette.</span></div></div></div>`}
 function bindGuide(){const g=guideFor(),ps=$('ctl').querySelectorAll('.guide > div > p.note');ps[0].textContent=g.size||'';ps[1].textContent=g.ground||'';
   if(S.swatch>=0){const A=S.A,img=bx.createImageData(A.w,A.h),o=img.data;for(let p=0,i=0;p<A.L.length;p++,i+=4){if(A.lbl[p]===S.swatch){o[i]=A.d[i];o[i+1]=A.d[i+1];o[i+2]=A.d[i+2]}else{const v=grayOf(A.L[p])*.35;o[i]=o[i+1]=o[i+2]=v}o[i+3]=255}bx.putImageData(img,0,0)}
+  if(S.mw>=0)drawMixMask();
   if(S.pick)showPick(S.pick)}
 const PL={};for(const[k,[n,h]]of Object.entries(PIGMENTS))PL[k]=hexRgb(h).map(v=>Math.max(.004,lin[v]));
 function mixAdvice(rgb){const g=guideFor(),keys=(g.pig||Object.keys(PIGMENTS)).filter(k=>k!=='white'&&PL[k]),tl=lab(...rgb),W=PL.white;
@@ -789,7 +901,7 @@ function paintsHtml(g){const pig=n=>{const e=Object.values(PIGMENTS).find(p=>n.t
 // Any main colour measured in the painting that no named mix covers gets its own computed mix, so every visible colour has a recipe.
 function extraMixes(g){const A=S.A;if(!A)return[];return A.pal.filter(c=>c.pct>=.02&&!g.mixes.some(m=>mixDist(c.lab,lab(...hexRgb(m[2])))<13)).map(c=>({c,a:mixAdvice(c.rgb.map(Math.round))}))}
 function extraHtml(g){const x=extraMixes(g);if(!x.length)return'';return`<p class="note" style="margin-top:8px"><b>More colours measured in this painting</b>, each with a starting mix from the same paints:</p>`+x.map(({c,a})=>`<div class="mix"><span class="c" style="background:${a.hex}" title="Mix"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${Math.round(c.pct*100)}% of the picture</b><br>${esc(a.text)}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`).join('')}
-function mixesHtml(g){if(!g.mixes.length)return extraHtml(g);return g.mixes.map(m=>{const c=nearestCluster(m[2]);return`<div class="mix"><span class="c" style="background:${esc(m[2])}" title="Target"></span><span class="c" style="background:${rgbHex(c.rgb)}" title="In the painting"></span><span><b>${esc(m[0])}</b> ${pdots(m)}<br>${esc(m[1])}</span><button data-where="${c.k}" aria-pressed="${S.swatch===c.k}">Where</button></div>`}).join('')+extraHtml(g)}
+function mixesHtml(g){if(!g.mixes.length)return extraHtml(g);return g.mixes.map((m,i)=>mixRow(m,i)).join('')+extraHtml(g)}
 function darkestMix(g){let b=null,bl=1e9;for(const m of g.mixes){const l=lab(...hexRgb(m[2]))[0];if(l<bl){bl=l;b=m}}return b?b[1].toLowerCase():'ultramarine blue and burnt umber'}
 const STEPS=[
  {t:'Gather your colours',lens:'k',set(){S.kmode='colour'},body(){const g=guideFor();
@@ -819,7 +931,7 @@ const STEPS=[
    <p class="note">Check: squint at your canvas. Does your eye land in the same place as in the original?</p>`}},
  {t:'Mix the colour of each shape',lens:'p',set(){},body(){const g=guideFor();
    return`<p>Now bring in colour, shape by shape, keeping each one at the value you planned. Mix the colour, dab it next to the matching step on your value scale and squint. Adjust until the value matches, then paint.</p>
-   ${g.mixes.length?'<h3>Mixes for this painting</h3><p class="note">Left: target mix. Right: the closest colour measured in the painting.</p>'+mixesHtml(g):''}
+   ${g.mixes.length?'<h3>Mixes for this painting</h3><p class="note">Left: the mix. Right: the matching colour measured in the painting. Where shows every spot that colour appears.</p>'+mixesHtml(g):''}
    <div class="picker"><span class="c" id="pkc" style="background:var(--line)"></span><span id="pkt">Tap any spot on the painting for its value and a starting mix.</span></div>`}},
  {t:'Edges and final accents',lens:'e',set(){S.emode='over';S.ethr=40},body(){const p=cur();
    return`<p>Red marks the hardest edges in the original. Keep those crisp on your canvas and soften the rest by gently dragging a clean, dry brush along them.</p>
@@ -1051,17 +1163,16 @@ async function draw3(){
 }
 function renderFound(){
   if(!who||!S.found.length)return;
-  const th=p=>imgCache[p.id]?`style="background-image:url('${imgCache[p.id].src}')"`:'';
+  const th=p=>{const u=imgCache[p.id]?imgCache[p.id].src:p.img;return u?`style="background-image:url('${esc(u)}')"`:''};
   const r=recOf(who.id),src=whoSrc==='live'?'Searched online just now and saved to your library.':whoSrc==='seed'?'From the app’s built-in library (artists.json), no search needed.':`From your saved library${r&&r.saved?' ('+r.saved+')':''}, no search needed.`;
-  sres.innerHTML=`<h3></h3><p class="note who-d"></p><div class="lists">${S.found.map(p=>`<button class="card" data-p="${esc(p.id)}" aria-pressed="${S.pid===p.id}"><span class="th" ${th(p)}>${imgCache[p.id]?'':esc(p.year)}</span><b>${esc(p.title)}</b><small>${esc(p.year)}</small></button>`).join('')}</div>
+  sres.innerHTML=`<h3></h3><p class="note who-d"></p><div class="lists">${S.found.map(p=>`<button class="card" data-p="${esc(p.id)}" aria-pressed="${S.pid===p.id}"><span class="th" ${th(p)} aria-hidden="true"></span><span class="ct"><b>${esc(p.title)}</b><small>${esc(p.year)}</small></span></button>`).join('')}</div>
    <button data-shuffle>Show 3 more</button><p class="note src"></p>${whoSrc!=='live'?`<button class="lnk" data-refresh>Search online again</button>`:''}${others.length?`<p class="note">Not who you meant? ${others.map(o=>`<button class="lnk" data-who="${esc(o.id)}" data-name="${esc(o.label)}">${esc(o.label)}</button>`).join(' ')}</p>`:''}`;
-  sres.querySelector('h3').textContent=`${who.label} · ${S.pool.length} paintings`;sres.querySelector('.who-d').textContent=who.desc;sres.querySelector('.src').textContent=src;
+  sres.querySelector('h3').textContent=`${who.label} (${S.pool.length} paintings)`;sres.querySelector('.who-d').textContent=who.desc;sres.querySelector('.src').textContent=src;
   renderLib();
 }
 function renderLib(){const box=$('slib');if(!box)return;const ids=allIds();
-  if(!ids.length){box.innerHTML='';return}
-  box.innerHTML=`${window.claude?'<p class="note">Inside claude.ai the app cannot reach the internet, so only artists already in the library can be found here. Live search works in the downloaded file or on GitHub Pages.</p>':''}<p class="sl">Artist library · ${ids.length}</p><p class="note">${ids.map(i=>`<button class="lnk" data-lib="${esc(i)}">${esc(recOf(i).label)}</button>`).join(' ')}</p>
-   ${window.claude?'':`<div class="sr"><button data-export>Export library (artists.json)</button>${Object.keys(lib.a).length?'<button data-clearlib>Clear saved</button>':''}</div>`}`}
+  if(!ids.length){box.innerHTML='';return}const open=box.querySelector('details')?.open?' open':'';
+  box.innerHTML=`<details class="libd"${open}><summary>Saved artists (${ids.length})</summary>${window.claude?'<p class="note">Inside claude.ai the app cannot reach the internet, so only these saved artists can be found here. Live search works in the downloaded file or on GitHub Pages.</p>':'<p class="note">Searches are saved in this browser, so these load without going online.</p>'}<ul>${ids.map(i=>`<li><button class="lnk" data-lib="${esc(i)}">${esc(recOf(i).label)}</button></li>`).join('')}</ul></details>`}
 function exportLib(){const out={v:1,q:Object.assign({},SEED.q,lib.q),a:Object.assign({},SEED.a,lib.a)};
   const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='artists.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('sf').addEventListener('submit',e=>{e.preventDefault();const q=$('sq').value.trim();if(q)searchArtist(q)});
@@ -1181,14 +1292,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.p){S.pid=ds.p;const pp=cur();S.artist=pp&&pp.a||S.artist;save();renderCards();openPainting(cur());return}
   if(ds.cq){S.cq=S.cq===+ds.cq?-1:+ds.cq;render();return}
   if('critic'in ds){askCritic();return}
-  if(ds.l){S.lens=ds.l;S.swatch=-1;S.only=-1;save();render();return}
-  if(ds.step){S.step=Math.max(0,Math.min(STEPS.length-1,S.step+ +ds.step));S.swatch=-1;S.only=-1;S.pick=null;render();return}
-  if(ds.go){S.step=+ds.go;S.swatch=-1;S.only=-1;S.pick=null;render();return}
+  if(ds.l){S.lens=ds.l;S.swatch=-1;S.mw=-1;S.only=-1;save();render();return}
+  if(ds.step){S.step=Math.max(0,Math.min(STEPS.length-1,S.step+ +ds.step));S.swatch=-1;S.mw=-1;S.only=-1;S.pick=null;render();return}
+  if(ds.go){S.step=+ds.go;S.swatch=-1;S.mw=-1;S.only=-1;S.pick=null;render();return}
   if(ds.only){S.only=+ds.only;render();return}
   if(ds.vm){S.vmode=ds.vm;render()}if(ds.n){S.n=+ds.n;render()}if(ds.g){S.grid=ds.g;render()}if('heat'in ds){S.heat=!S.heat;render()}
   if(ds.km){S.kmode=ds.km;S.swatch=-1;render()}if(ds.sw){S.kmode='colour';S.swatch=S.swatch===+ds.sw?-1:+ds.sw;render()}
   if(ds.em){S.emode=ds.em;render()}if(ds.et){const k={h:'eh',s:'es',l:'el'}[ds.et];S[k]=!S[k];render()}if(ds.tm){S.tmode=ds.tm;render()}if(ds.bm){S.bmode=ds.bm;render()}if(ds.nt){S.ntones=+ds.nt;render()}if('tex'in ds){S.tex=!S.tex;render()}
-  if(ds.where){S.swatch=S.swatch===+ds.where?-1:+ds.where;render()}});
+  if(ds.where){S.mw=-1;S.swatch=S.swatch===+ds.where?-1:+ds.where;render()}
+  if(ds.mw!==undefined){S.swatch=-1;S.mw=S.mw===+ds.mw?-1:+ds.mw;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='th'){S.thresh=+e.target.value;render()}if(e.target.id==='et'){S.ethr=+e.target.value;render()}if(e.target.id==='nb'){S.nb=+e.target.value;render()}});
 stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('drop')});
 stage.addEventListener('dragleave',()=>stage.classList.remove('drop'));

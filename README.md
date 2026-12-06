@@ -11,6 +11,10 @@ No install needed. Either:
 
 The paintings load from Wikimedia Commons, so you need an internet connection.
 
+## Publish on GitHub Pages
+
+In your repo, go to Settings, then Pages, choose "Deploy from a branch", pick `main` and `/ (root)`, and save. The app will be live at `https://<your-user>.github.io/<repo>/`.
+
 ## What's inside
 
 | Path | What it is |
@@ -26,6 +30,8 @@ To add or edit a painting, change `src/data.js`, then run `python3 tools/build.p
 
 ## Features
 
+- Art critic: upload your own painting with "Critique my painting". A measured scorecard (value contrast, value pattern, focal point, colour harmony, colour temperature, edges) gives a 1 to 5 score, a finding and a tip for each, with "Show me" to see it on your painting. This part works everywhere. On claude.ai, Claude adds a full written critique: scores and suggestions for drawing, composition, values, colour, light, edges, brushwork and mood, plus strengths, top 3 fixes, exercises and named artists to study.
+- Artist search: type any artist's name to get 3 random paintings by them from Wikidata and Wikimedia Commons, with "Show 3 more" and a "Not who you meant?" list. Searched paintings get the measured lessons and Start here steps, and on claude.ai Claude can write the full lesson. Search needs the standalone or GitHub Pages version, because claude.ai blocks outside requests.
 - Start here: a 10-step guided walkthrough for recreating the painting (gather your colours, make a value scale, see the big value pattern, read each shape's value, draw the big shapes, block in darks then middles then lights, mind your contrast, mix each shape's colour, edges and accents, step back and compare). Each step changes the view of the painting.
 - Ten lenses: Overview, Composition, Value, Colour, Light and shadow, Edges, Brushwork, Mood, Technique, Paint it
 - Visual tools: thirds, golden-section and diagonal grids; visual weight map and focal points; 3/5/7/9 value steps and notan with a colour/value split slider; main palette with tap-to-locate; warm/cool and intensity maps; highlight and shadow maps; edge map; 3x loupe and texture map
